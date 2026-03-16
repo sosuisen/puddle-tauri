@@ -1,0 +1,169 @@
+import { createNoise2D } from "./perlin.js";
+
+const NUM_POINTS = 10;
+const BASE_RADIUS = 40;
+const CENTER_X = 60;
+const CENTER_Y = 60;
+
+export function createAmoeba(svgElement) {
+  const noise = createNoise2D(Math.random() * 1000);
+  let time = 0;
+  let noiseAmplitude = 8;
+  let noiseSpeed = 1;
+
+  const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  svgElement.appendChild(group);
+
+  const bodyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  bodyPath.setAttribute("fill", "none");
+  bodyPath.setAttribute("stroke", "#000");
+  bodyPath.setAttribute("stroke-width", "2.5");
+  bodyPath.setAttribute("stroke-linecap", "round");
+  bodyPath.setAttribute("stroke-linejoin", "round");
+  group.appendChild(bodyPath);
+
+  const leftEye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  leftEye.setAttribute("fill", "#000");
+  group.appendChild(leftEye);
+
+  const rightEye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  rightEye.setAttribute("fill", "#000");
+  group.appendChild(rightEye);
+
+  const leftEyeClosed = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  leftEyeClosed.setAttribute("stroke", "#000");
+  leftEyeClosed.setAttribute("stroke-width", "2");
+  leftEyeClosed.setAttribute("fill", "none");
+  leftEyeClosed.setAttribute("visibility", "hidden");
+  group.appendChild(leftEyeClosed);
+
+  const rightEyeClosed = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  rightEyeClosed.setAttribute("stroke", "#000");
+  rightEyeClosed.setAttribute("stroke-width", "2");
+  rightEyeClosed.setAttribute("fill", "none");
+  rightEyeClosed.setAttribute("visibility", "hidden");
+  group.appendChild(rightEyeClosed);
+
+  const leftEyeHappy = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  leftEyeHappy.setAttribute("stroke", "#000");
+  leftEyeHappy.setAttribute("stroke-width", "2");
+  leftEyeHappy.setAttribute("fill", "none");
+  leftEyeHappy.setAttribute("visibility", "hidden");
+  group.appendChild(leftEyeHappy);
+
+  const rightEyeHappy = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  rightEyeHappy.setAttribute("stroke", "#000");
+  rightEyeHappy.setAttribute("stroke-width", "2");
+  rightEyeHappy.setAttribute("fill", "none");
+  rightEyeHappy.setAttribute("visibility", "hidden");
+  group.appendChild(rightEyeHappy);
+
+  const zzzText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  zzzText.setAttribute("font-size", "12");
+  zzzText.setAttribute("fill", "#000");
+  zzzText.setAttribute("font-family", "serif");
+  zzzText.setAttribute("visibility", "hidden");
+  zzzText.textContent = "zzz";
+  group.appendChild(zzzText);
+
+  function getControlPoints(centerX, centerY, radius) {
+    const points = [];
+    for (let i = 0; i < NUM_POINTS; i++) {
+      const angle = (i / NUM_POINTS) * Math.PI * 2;
+      const n = noise(
+        Math.cos(angle) + time * 0.01 * noiseSpeed,
+        Math.sin(angle) + time * 0.01 * noiseSpeed
+      );
+      const r = radius + n * noiseAmplitude;
+      points.push({
+        x: centerX + Math.cos(angle) * r,
+        y: centerY + Math.sin(angle) * r,
+      });
+    }
+    return points;
+  }
+
+  function pointsToPath(points) {
+    const n = points.length;
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = points[(i - 1 + n) % n];
+      const p1 = points[i];
+      const p2 = points[(i + 1) % n];
+      const p3 = points[(i + 2) % n];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+    }
+    d += " Z";
+    return d;
+  }
+
+  function setEyeState(state, eyeRadius) {
+    const isCircle = state === "idle" || state === "walking" || state === "dragged" || state === "dropped";
+    const isSurprised = state === "surprised";
+    const isSleeping = state === "sleeping";
+    const isHappy = state === "happy";
+
+    const r = isSurprised ? eyeRadius * 1.6 : eyeRadius;
+
+    leftEye.setAttribute("visibility", isCircle || isSurprised ? "visible" : "hidden");
+    rightEye.setAttribute("visibility", isCircle || isSurprised ? "visible" : "hidden");
+    leftEye.setAttribute("r", r);
+    rightEye.setAttribute("r", r);
+
+    leftEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
+    rightEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
+
+    leftEyeHappy.setAttribute("visibility", isHappy ? "visible" : "hidden");
+    rightEyeHappy.setAttribute("visibility", isHappy ? "visible" : "hidden");
+  }
+
+  function render(state, offsetY = 0, scaleX = 1, scaleY = 1, dirX = 0, dirY = 0) {
+    time++;
+    const cx = CENTER_X;
+    const cy = CENTER_Y + offsetY;
+    const rx = BASE_RADIUS * scaleX;
+    const ry = BASE_RADIUS * scaleY;
+
+    const points = getControlPoints(cx, cy, (rx + ry) / 2);
+    bodyPath.setAttribute("d", pointsToPath(points));
+
+    const eyeOffsetX = 10;
+    const eyeOffsetY = -5;
+    const eyeRadius = 3;
+    const gazeShift = 3;
+    const lx = cx - eyeOffsetX + dirX * gazeShift;
+    const rx2 = cx + eyeOffsetX + dirX * gazeShift;
+    const ey = cy + eyeOffsetY + dirY * gazeShift;
+
+    leftEye.setAttribute("cx", lx);
+    leftEye.setAttribute("cy", ey);
+    rightEye.setAttribute("cx", rx2);
+    rightEye.setAttribute("cy", ey);
+
+    leftEyeClosed.setAttribute("d", `M ${lx - 4} ${ey} L ${lx + 4} ${ey}`);
+    rightEyeClosed.setAttribute("d", `M ${rx2 - 4} ${ey} L ${rx2 + 4} ${ey}`);
+
+    leftEyeHappy.setAttribute("d", `M ${lx - 4} ${ey} Q ${lx} ${ey - 5} ${lx + 4} ${ey}`);
+    rightEyeHappy.setAttribute("d", `M ${rx2 - 4} ${ey} Q ${rx2} ${ey - 5} ${rx2 + 4} ${ey}`);
+
+    setEyeState(state, eyeRadius);
+
+    zzzText.setAttribute("visibility", state === "sleeping" ? "visible" : "hidden");
+    if (state === "sleeping") {
+      const zzzBob = Math.sin(time * 0.05) * 3;
+      zzzText.setAttribute("x", cx + 20);
+      zzzText.setAttribute("y", cy - 25 + zzzBob);
+    }
+  }
+
+  function setNoiseParams(amplitude, speed) {
+    noiseAmplitude = amplitude;
+    noiseSpeed = speed;
+  }
+
+  return { render, setNoiseParams, group };
+}
