@@ -9,9 +9,9 @@
 ```
 ┌─────────────────────────────┐
 │  Tauri (Rust)               │
-│  - 透明ウィンドウ管理        │
+│  - 小型透明ウィンドウ管理     │
 │  - always-on-top制御         │
-│  - クリックスルー制御         │
+│  - ウィンドウ位置制御(IPC)    │
 │  - システムトレイ            │
 └──────────┬──────────────────┘
            │ IPC (invoke/listen)
@@ -24,9 +24,10 @@
 └─────────────────────────────┘
 ```
 
-- Tauriが透明・フレームなし・always-on-topのウィンドウを作成
+- Tauriがアメーバサイズの小型透明ウィンドウを作成（約120x120px）
+- ウィンドウがアメーバに追従して画面上を移動（`set_position()` via IPC）
 - Webview内でSVGアメーバを描画・アニメーション
-- アメーバの外側はクリックスルー（デスクトップ操作を妨げない）
+- ウィンドウ全体がアメーバ領域なのでクリックスルー制御は不要
 - システムトレイから終了・設定変更
 
 ### Tauri Window Configuration
@@ -35,7 +36,8 @@
 - `transparent: true` — 背景透明
 - `decorations: false` — フレームなし
 - `alwaysOnTop: true` — 最前面
-- `fullscreen: false`, サイズはプライマリモニターの解像度に合わせる
+- `width: 120, height: 120` — アメーバを収めるサイズ
+- `resizable: false`
 - Windows (WebView2) では透明ウィンドウに既知の制限あり — 必要に応じて背景色を `rgba(0,0,0,0)` に設定し、WebView2の透明化オプションを有効にする
 
 ### Animation Loop
@@ -51,7 +53,7 @@
 ### IPC Contract
 
 **Frontend → Rust (invoke):**
-- `set_click_through(ignore: bool)` — クリックスルーのオン/オフ切り替え
+- `move_window(x: f64, y: f64)` — ウィンドウ位置をデスクトップ座標で移動
 - `get_screen_size() → { width, height }` — プライマリモニターの解像度取得
 
 **Rust → Frontend (listen):**
@@ -70,8 +72,8 @@
 ### SVG Sizing
 
 - アメーバの基本半径: 40px
-- SVG viewBox: `0 0 {screenWidth} {screenHeight}`（画面全体を1つのSVGキャンバスとして使用）
-- アメーバの位置はSVG内の `<g transform="translate(x, y)">` で移動
+- SVG viewBox: `0 0 120 120`（ウィンドウサイズに一致）
+- アメーバはSVGの中心（60, 60）に描画。デスクトップ上の移動はウィンドウ自体の `set_position()` で行う
 - Perlinノイズパラメータ: frequency=0.01, amplitude=8px（体の振動）、movement wobble: frequency=0.005, amplitude=15px
 
 ### Visual Style
@@ -126,19 +128,10 @@
 
 ### Window Behavior
 
-- Tauriウィンドウは画面全体サイズの透明ウィンドウ
-- アメーバ部分のみマウスイベントを受け取る（hit test）
-- それ以外の領域はクリックスルー → 通常のデスクトップ操作が可能
-- Rust側で `set_ignore_cursor_events` を動的に切り替え
-
-### Hit Testing Strategy
-
-- JS側で `document.onmousemove` を監視し、マウス座標とアメーバ中心の距離を計算
-- アメーバの基本半径 + マージン（10px）以内ならアメーバ上と判定
-- アメーバ上にマウスが入った時 → `set_click_through(false)` を呼んでイベントを受け取る
-- アメーバから離れた時 → `set_click_through(true)` でクリックスルーに戻す
-- IPC呼び出しの頻度を抑えるため、状態変化時（enter/leave）のみ呼び出す（毎フレームではない）
-- 注意: click-through有効時は `mousemove` がWebViewに届かない可能性がある。対策として、アメーバ周辺にわずかなマージン領域を常にクリック可能に保ち、マウス進入を検知する
+- アメーバサイズの小型透明ウィンドウ（120x120px）
+- ウィンドウ全体がアメーバ領域 → クリックスルー制御は不要
+- アメーバの移動に合わせてRust側で `set_position()` を呼びウィンドウを移動
+- マウスイベントはWebView内で直接受け取れる（ウィンドウ = アメーバ領域のため）
 
 ### System Tray
 
