@@ -14,9 +14,6 @@ export function createInteraction(svgElement, stateMachine) {
 
   svgElement.addEventListener("mouseenter", (e) => {
     if (isDragging) return;
-    if (stateMachine.state === "sleeping") {
-      stateMachine.trigger("wake");
-    }
     hoverStart = Date.now();
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
