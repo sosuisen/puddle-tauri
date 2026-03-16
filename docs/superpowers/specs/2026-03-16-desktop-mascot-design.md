@@ -54,6 +54,7 @@
 
 **Frontend → Rust (invoke):**
 - `move_window(x: f64, y: f64)` — ウィンドウ位置をデスクトップ座標で移動
+- `set_window_rect(x: f64, y: f64, width: f64, height: f64)` — 位置とサイズを一括変更（dragged/dropped時。上方向に伸ばす場合はY座標も同時に上へずらす必要があるため一括操作）
 - `get_screen_size() → { width, height }` — プライマリモニターの解像度取得
 
 **Rust → Frontend (listen):**
@@ -93,8 +94,8 @@
 | sleeping | 振動が極小。目が閉じる（線になる）。"zzz" が浮かぶ |
 | surprised | 一瞬膨張してから縮む。目が大きく見開く |
 | happy | 小刻みにバウンス。目が弧を描く（笑顔） |
-| dragged | 摘ままれて上に伸びる。マウスに追従してウィンドウ移動 |
-| dropped | ぺちゃんと縦に潰れてから弾性で元の形に戻る |
+| dragged | 摘ままれて上に伸びる。ウィンドウを動的リサイズ（高さ拡大）してマウスに追従移動 |
+| dropped | ぺちゃんと縦に潰れてから弾性で元の形に戻る。復帰時にウィンドウサイズを元に戻す |
 
 ### State Transitions
 
