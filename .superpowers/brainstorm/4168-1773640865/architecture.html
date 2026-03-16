@@ -1,0 +1,64 @@
+<h2>1. アーキテクチャ概要</h2>
+<p class="subtitle">Tauri v2 + SVG動的パス操作の全体構成</p>
+
+<div class="mockup">
+  <div class="mockup-header">システム構成図</div>
+  <div class="mockup-body" style="font-family: monospace; padding: 2rem;">
+    <div style="display: flex; flex-direction: column; gap: 1rem; align-items: center;">
+
+      <div style="border: 2px solid #888; border-radius: 8px; padding: 1rem 2rem; width: 80%; text-align: center;">
+        <div style="font-size: 1.1em; font-weight: bold; margin-bottom: 0.5rem;">Tauri (Rust)</div>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; font-size: 0.85em; color: #aaa;">
+          <span>透明ウィンドウ管理</span>
+          <span>|</span>
+          <span>always-on-top</span>
+          <span>|</span>
+          <span>クリックスルー制御</span>
+          <span>|</span>
+          <span>システムトレイ</span>
+        </div>
+      </div>
+
+      <div style="font-size: 1.5em; color: #666;">⇅ IPC</div>
+
+      <div style="border: 2px solid #888; border-radius: 8px; padding: 1rem 2rem; width: 80%; text-align: center;">
+        <div style="font-size: 1.1em; font-weight: bold; margin-bottom: 0.5rem;">Webview (HTML / JS / SVG)</div>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; font-size: 0.85em; color: #aaa;">
+          <span>アメーバ描画</span>
+          <span>|</span>
+          <span>アニメーションループ</span>
+          <span>|</span>
+          <span>感情ステートマシン</span>
+          <span>|</span>
+          <span>ドラッグ操作</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 2rem;">
+  <h3>ポイント</h3>
+  <ul>
+    <li>Tauriが<strong>透明・フレームなし・always-on-top</strong>のウィンドウを作成</li>
+    <li>Webview内でSVGアメーバを描画・アニメーション</li>
+    <li>アメーバの外側は<strong>クリックスルー</strong>（デスクトップ操作を妨げない）</li>
+    <li>システムトレイから終了・設定変更</li>
+  </ul>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="ok" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content">
+      <h3>OK、次のセクションへ</h3>
+    </div>
+  </div>
+  <div class="option" data-choice="question" onclick="toggleSelect(this)">
+    <div class="letter">?</div>
+    <div class="content">
+      <h3>質問・修正がある</h3>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<h2>4. プロジェクト構成とテスト方針</h2>
+<p class="subtitle">ファイル構成・エラーハンドリング・テスト</p>
+
+<div class="section">
+  <h3>ディレクトリ構成</h3>
+  <div style="font-family: monospace; padding: 1rem; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; font-size: 0.85em; line-height: 1.8;">
+    mascot/<br>
+    ├── src-tauri/<br>
+    │   ├── src/<br>
+    │   │   ├── main.rs &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888"># ウィンドウ生成・トレイ・IPC</span><br>
+    │   │   └── lib.rs &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888"># Tauri commands</span><br>
+    │   ├── Cargo.toml<br>
+    │   ├── tauri.conf.json<br>
+    │   └── icons/<br>
+    ├── src/<br>
+    │   ├── index.html &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888"># エントリポイント</span><br>
+    │   ├── amoeba.js &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888"># SVG描画・パス変形</span><br>
+    │   ├── state-machine.js &nbsp;&nbsp;&nbsp;<span style="color:#888"># 感情ステートマシン</span><br>
+    │   ├── movement.js &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888"># 移動・パス計算</span><br>
+    │   ├── interaction.js &nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888"># マウスイベント処理</span><br>
+    │   ├── perlin.js &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888"># Perlinノイズ</span><br>
+    │   └── style.css &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#888"># 最小限のスタイル</span><br>
+    └── package.json
+  </div>
+</div>
+
+<div class="section">
+  <h3>技術スタック</h3>
+  <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+    <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+      <td style="padding: 0.5rem; font-weight: bold; width: 30%;">フレームワーク</td>
+      <td style="padding: 0.5rem;">Tauri v2</td>
+    </tr>
+    <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+      <td style="padding: 0.5rem; font-weight: bold;">フロントエンド</td>
+      <td style="padding: 0.5rem;">Vanilla JS（フレームワークなし）</td>
+    </tr>
+    <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+      <td style="padding: 0.5rem; font-weight: bold;">描画</td>
+      <td style="padding: 0.5rem;">SVG + JS動的パス操作</td>
+    </tr>
+    <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+      <td style="padding: 0.5rem; font-weight: bold;">ビルド</td>
+      <td style="padding: 0.5rem;">Vite（軽量バンドラー）</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.5rem; font-weight: bold;">テスト</td>
+      <td style="padding: 0.5rem;">Vitest（ステートマシン・移動ロジック）</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>テスト方針</h3>
+  <ul>
+    <li><strong>ステートマシン:</strong> 各状態遷移が正しく発火するかユニットテスト</li>
+    <li><strong>移動ロジック:</strong> 画面端での反転、目的地到達判定</li>
+    <li><strong>描画:</strong> 手動の目視確認（ブラウザで開発中にプレビュー）</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>エラーハンドリング</h3>
+  <ul>
+    <li>画面解像度変更時 → ウィンドウサイズを再取得して移動範囲を更新</li>
+    <li>マルチモニター → プライマリモニターのみで動作（スコープ限定）</li>
+  </ul>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content">
+      <h3>設計全体を承認</h3>
+      <p>この設計で進めましょう</p>
+    </div>
+  </div>
+  <div class="option" data-choice="question" onclick="toggleSelect(this)">
+    <div class="letter">?</div>
+    <div class="content">
+      <h3>修正がある</h3>
+      <p>ターミナルで教えてください</p>
+    </div>
+  </div>
+</div>

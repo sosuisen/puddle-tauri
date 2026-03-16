@@ -1,0 +1,4 @@
+{"type":"server-started","port":64051,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:64051","screen_dir":"F:/tmp/mascot/.superpowers/brainstorm/5623-1773641038"}
+{"type":"screen-added","file":"F:\\tmp\\mascot\\.superpowers\\brainstorm\\5623-1773641038\\amoeba-design.html"}
+{"type":"server-stopped","reason":"owner process exited"}
+{"source":"user-event","type":"click","text":"✓\n    \n      OK、次のセクションへ","choice":"ok","id":null,"timestamp":1773641180295}

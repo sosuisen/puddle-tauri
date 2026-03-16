@@ -1,0 +1,66 @@
+<h2>アーキテクチャアプローチの比較</h2>
+<p class="subtitle">Tauri + Web技術でデスクトップアメーバを実現する3つの方法</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>SVGアニメーション + CSS</h3>
+      <p>SVGパスでアメーバを描き、CSSアニメーション/SVG SMIL で動きを表現。軽量でシンプル。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>実装がシンプル</li>
+          <li>パフォーマンス良好</li>
+          <li>CSSだけで多くのアニメーション可能</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>複雑な有機的動きは難しい</li>
+          <li>ぷるぷるした変形表現に限界あり</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Canvas 2D + requestAnimationFrame</h3>
+      <p>HTML Canvas上にベジェ曲線でアメーバを描画。フレームごとに制御点を動かして有機的な変形を実現。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>滑らかな有機的変形が自在</li>
+          <li>物理シミュレーションとの相性が良い</li>
+          <li>感情表現の自由度が高い</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>描画ロジックの実装量がやや多い</li>
+          <li>解像度対応に注意が必要</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>SVG + JavaScript動的パス操作</h3>
+      <p>SVGのpath要素をJSで動的に変形。ベクターの利点を活かしつつ、有機的な動きも実現。</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4><ul>
+          <li>ベクターなので拡大縮小に強い</li>
+          <li>輪郭線スタイルとの相性が最高</li>
+          <li>墨絵風のストローク表現が自然</li>
+        </ul></div>
+        <div class="cons"><h4>Cons</h4><ul>
+          <li>パス操作のパフォーマンスに注意</li>
+          <li>Canvas比でやや描画コスト高</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 2rem; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;">
+  <h3>推奨: C — SVG + JavaScript動的パス操作</h3>
+  <p>禅・墨絵スタイルで輪郭を重視するデザインには、SVGのストローク表現が最も適しています。<code>stroke-width</code>、<code>stroke-linecap</code>などで筆のような質感を出しつつ、JSでパスの制御点を動かすことでアメーバらしいぷるぷるした変形を実現できます。DPIスケーリングも自動対応。</p>
+</div>

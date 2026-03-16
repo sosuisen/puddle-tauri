@@ -1,0 +1,5 @@
+{"type":"server-started","port":60766,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:60766","screen_dir":"F:/tmp/mascot/.superpowers/brainstorm/4168-1773640865"}
+{"type":"screen-added","file":"F:\\tmp\\mascot\\.superpowers\\brainstorm\\4168-1773640865\\architecture.html"}
+{"source":"user-event","type":"click","text":"✓\n    \n      OK、次のセクションへ","choice":"ok","id":null,"timestamp":1773640904171}
+{"type":"server-stopped","reason":"owner process exited"}
+{"source":"user-event","type":"click","text":"✓\n    \n      OK、次のセクションへ","choice":"ok","id":null,"timestamp":1773640932901}

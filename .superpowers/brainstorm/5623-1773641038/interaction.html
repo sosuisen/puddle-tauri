@@ -1,0 +1,67 @@
+<h2>3. インタラクションと移動システム</h2>
+<p class="subtitle">ユーザーとの対話・デスクトップ上の移動ロジック</p>
+
+<div class="section">
+  <h3>移動システム</h3>
+  <ul>
+    <li>ランダムに目的地を選び、そこへ向かって移動（速度: 30〜60px/s）</li>
+    <li>画面端に到達したら反転 or 新しい目的地を選択</li>
+    <li>移動パスは直線ではなく、わずかに蛇行（Perlinノイズで揺らす）</li>
+    <li>到着後、idle状態で数秒〜十数秒待機してから次の移動</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>マウスインタラクション</h3>
+  <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+    <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+      <td style="padding: 0.5rem; font-weight: bold; width: 30%;">ホバー（なでる）</td>
+      <td style="padding: 0.5rem;">happy状態に遷移。核が笑顔になる</td>
+    </tr>
+    <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+      <td style="padding: 0.5rem; font-weight: bold;">急接近</td>
+      <td style="padding: 0.5rem;">surprised → マウスから逃げる方向に移動</td>
+    </tr>
+    <tr style="border-bottom: 1px solid rgba(255,255,255,0.15);">
+      <td style="padding: 0.5rem; font-weight: bold;">ドラッグ</td>
+      <td style="padding: 0.5rem;">dragged状態。マウスに追従し、引っ張り方向に伸びる</td>
+    </tr>
+    <tr>
+      <td style="padding: 0.5rem; font-weight: bold;">ドロップ</td>
+      <td style="padding: 0.5rem;">ぷるんと弾性で元の形に戻る。その場でidle</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>ウィンドウとの関係</h3>
+  <ul>
+    <li>Tauriウィンドウは画面全体サイズの透明ウィンドウ</li>
+    <li>アメーバ部分のみマウスイベントを受け取る（hit test）</li>
+    <li>それ以外の領域はクリックスルー → 通常のデスクトップ操作が可能</li>
+    <li>Rust側で <code>set_ignore_cursor_events</code> を動的に切り替え</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>システムトレイ</h3>
+  <ul>
+    <li>トレイアイコンから右クリックメニュー</li>
+    <li>メニュー項目: 感情リセット / 速度調整 / 終了</li>
+  </ul>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="ok" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content">
+      <h3>OK、次のセクションへ</h3>
+    </div>
+  </div>
+  <div class="option" data-choice="question" onclick="toggleSelect(this)">
+    <div class="letter">?</div>
+    <div class="content">
+      <h3>質問・修正がある</h3>
+    </div>
+  </div>
+</div>
