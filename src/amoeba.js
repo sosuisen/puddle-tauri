@@ -154,8 +154,8 @@ export function createAmoeba(svgElement) {
     rightEye.setAttribute("cx", rx2);
     rightEye.setAttribute("cy", ey);
 
-    leftEyeClosed.setAttribute("d", `M ${lx - 4} ${ey} L ${lx + 4} ${ey}`);
-    rightEyeClosed.setAttribute("d", `M ${rx2 - 4} ${ey} L ${rx2 + 4} ${ey}`);
+    leftEyeClosed.setAttribute("d", `M ${lx - 4} ${ey} Q ${lx} ${ey + 5} ${lx + 4} ${ey}`);
+    rightEyeClosed.setAttribute("d", `M ${rx2 - 4} ${ey} Q ${rx2} ${ey + 5} ${rx2 + 4} ${ey}`);
 
     leftEyeHappy.setAttribute("d", `M ${lx - 4} ${ey} Q ${lx} ${ey - 5} ${lx + 4} ${ey}`);
     rightEyeHappy.setAttribute("d", `M ${rx2 - 4} ${ey} Q ${rx2} ${ey - 5} ${rx2 + 4} ${ey}`);
