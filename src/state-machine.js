@@ -1,0 +1,31 @@
+export const STATES = {
+  IDLE: "idle", WALKING: "walking", SLEEPING: "sleeping",
+  SURPRISED: "surprised", HAPPY: "happy", DRAGGED: "dragged", DROPPED: "dropped",
+};
+
+const TRANSITIONS = {
+  [STATES.IDLE]: { startWalking: STATES.WALKING, sleepTimeout: STATES.SLEEPING, fastMouse: STATES.SURPRISED, pet: STATES.HAPPY, dragStart: STATES.DRAGGED, reset: STATES.IDLE },
+  [STATES.WALKING]: { arrive: STATES.IDLE, fastMouse: STATES.SURPRISED, pet: STATES.HAPPY, dragStart: STATES.DRAGGED, reset: STATES.IDLE },
+  [STATES.SLEEPING]: { wake: STATES.IDLE, reset: STATES.IDLE },
+  [STATES.SURPRISED]: { fleeStart: STATES.WALKING, dragStart: STATES.DRAGGED, reset: STATES.IDLE },
+  [STATES.HAPPY]: { petEnd: STATES.IDLE, fastMouse: STATES.SURPRISED, dragStart: STATES.DRAGGED, reset: STATES.IDLE },
+  [STATES.DRAGGED]: { dragEnd: STATES.DROPPED, reset: STATES.IDLE },
+  [STATES.DROPPED]: { dropAnimEnd: STATES.IDLE, reset: STATES.IDLE },
+};
+
+export function createStateMachine() {
+  let state = STATES.IDLE;
+  const listeners = [];
+  return {
+    get state() { return state; },
+    trigger(event) {
+      const table = TRANSITIONS[state];
+      if (table && event in table) {
+        const prev = state;
+        state = table[event];
+        listeners.forEach((fn) => fn(state, prev, event));
+      }
+    },
+    onTransition(fn) { listeners.push(fn); },
+  };
+}
