@@ -247,7 +247,7 @@ async function main() {
     dirBrightness = { top: color.top, right: color.right, bottom: color.bottom, left: color.left };
 
     // Update line color
-    amoeba.setColor(brightness < BRIGHTNESS_THRESHOLD ? "#fff" : "#000");
+    amoeba.setColor(brightness < BRIGHTNESS_THRESHOLD ? "#e0e0e0" : "#000");
 
     // Update mode
     if (brightness < BRIGHTNESS_THRESHOLD) {
