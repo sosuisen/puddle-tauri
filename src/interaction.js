@@ -62,18 +62,37 @@ export function createInteraction(svgElement, stateMachine) {
     }
   });
 
+  let mouseDownPos = null;
+  let mouseDownTime = 0;
+  const DRAG_THRESHOLD = 5; // px movement to distinguish drag from click
+
   svgElement.addEventListener("mousedown", (e) => {
-    isDragging = true;
+    mouseDownPos = { x: e.screenX, y: e.screenY };
+    mouseDownTime = Date.now();
     hoverStart = null;
-    stateMachine.trigger("dragStart");
     e.preventDefault();
   });
 
-  window.addEventListener("mouseup", () => {
+  window.addEventListener("mousemove", (e) => {
+    if (mouseDownPos && !isDragging) {
+      const dx = e.screenX - mouseDownPos.x;
+      const dy = e.screenY - mouseDownPos.y;
+      if (Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+        isDragging = true;
+        stateMachine.trigger("dragStart");
+      }
+    }
+  });
+
+  window.addEventListener("mouseup", (e) => {
     if (isDragging) {
       isDragging = false;
       stateMachine.trigger("dragEnd");
+    } else if (mouseDownPos) {
+      // Click (no drag)
+      stateMachine.trigger("click");
     }
+    mouseDownPos = null;
   });
 
   return {
