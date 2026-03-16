@@ -63,17 +63,20 @@ async function main() {
     sleepTimer = setTimeout(() => sm.trigger("sleepTimeout"), SLEEP_TIMEOUT);
   }
 
+  // Start sleep timer at launch (mouse is not near)
+  resetSleepTimer();
+
   sm.onTransition((state, prev) => {
     clearTimeout(idleTimer);
-    clearTimeout(sleepTimer);
     clearTimeout(surpriseTimer);
     clearTimeout(dropTimer);
+    // NOTE: sleepTimer is NOT cleared here — it runs independently,
+    // only cleared/reset by mouse proximity (onMouseNear/onMouseAway)
 
     switch (state) {
       case STATES.IDLE:
         amoeba.setNoiseParams(8, 1);
         resetIdleTimer();
-        resetSleepTimer(); // start countdown; will be cleared if mouse comes near
         break;
       case STATES.WALKING:
         amoeba.setNoiseParams(10, 1.5);
@@ -187,7 +190,6 @@ async function main() {
 
   // Start idle
   resetIdleTimer();
-  resetSleepTimer();
 
   // Animation loop
   function loop(now) {
