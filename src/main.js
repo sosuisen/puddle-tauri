@@ -113,9 +113,7 @@ async function main() {
     clearTimeout(sleepTimer); // mouse is near — don't sleep
   };
   interaction.onMouseAway = () => {
-    if (sm.state === STATES.IDLE) {
-      resetSleepTimer(); // mouse left — restart 30s countdown
-    }
+    resetSleepTimer(); // mouse left — restart 30s countdown from any state
   };
 
   // Drag handling: move window to follow mouse
