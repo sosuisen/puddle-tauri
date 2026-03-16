@@ -176,8 +176,8 @@ export function createAmoeba(svgElement) {
     leftEye.setAttribute("visibility", isNormal ? "visible" : "hidden");
     rightEye.setAttribute("visibility", isNormal ? "visible" : "hidden");
 
-    leftEyeX.setAttribute("visibility", isSurprised ? "visible" : "hidden");
-    rightEyeX.setAttribute("visibility", isSurprised ? "visible" : "hidden");
+    leftEyeX.setAttribute("visibility", "hidden");
+    rightEyeX.setAttribute("visibility", "hidden");
 
     leftEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
     rightEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
