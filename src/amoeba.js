@@ -183,8 +183,8 @@ export function createAmoeba(svgElement) {
     leftEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
     rightEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
 
-    leftEyeWaking.setAttribute("visibility", isWaking || isDragged ? "visible" : "hidden");
-    rightEyeWaking.setAttribute("visibility", isWaking || isDragged ? "visible" : "hidden");
+    leftEyeWaking.setAttribute("visibility", isWaking ? "visible" : "hidden");
+    rightEyeWaking.setAttribute("visibility", isWaking ? "visible" : "hidden");
 
     leftEyeHappy.setAttribute("visibility", isHappy ? "visible" : "hidden");
     rightEyeHappy.setAttribute("visibility", isHappy ? "visible" : "hidden");
