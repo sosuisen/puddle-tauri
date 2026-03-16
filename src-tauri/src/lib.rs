@@ -51,13 +51,15 @@ struct ScreenColor {
 #[cfg(windows)]
 fn get_pixel_brightness(hdc: windows::Win32::Graphics::Gdi::HDC, x: i32, y: i32) -> f64 {
     use windows::Win32::Graphics::Gdi::GetPixel;
+    use windows::Win32::Foundation::COLORREF;
     let color = unsafe { GetPixel(hdc, x, y) };
-    if color == 0xFFFFFFFF {
+    if color == COLORREF(0xFFFFFFFF) {
         return 128.0; // CLR_INVALID fallback
     }
-    let r = (color & 0xFF) as f64;
-    let g = ((color >> 8) & 0xFF) as f64;
-    let b = ((color >> 16) & 0xFF) as f64;
+    let val = color.0;
+    let r = (val & 0xFF) as f64;
+    let g = ((val >> 8) & 0xFF) as f64;
+    let b = ((val >> 16) & 0xFF) as f64;
     0.299 * r + 0.587 * g + 0.114 * b
 }
 
