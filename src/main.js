@@ -5,9 +5,14 @@ import { createMovement } from "./movement.js";
 import { createInteraction } from "./interaction.js";
 
 const WINDOW_SIZE = 120;
-const IDLE_TO_WALK_MIN = 3000;
-const IDLE_TO_WALK_MAX = 15000;
+const IDLE_TO_WALK_MIN_REST = 3000;
+const IDLE_TO_WALK_MAX_REST = 15000;
+const IDLE_TO_WALK_MIN_EXPLORE = 1000;
+const IDLE_TO_WALK_MAX_EXPLORE = 3000;
 const SLEEP_TIMEOUT = 60000;
+const EXPLORE_FATIGUE_TIMEOUT = 180000; // 3 minutes
+const BRIGHTNESS_THRESHOLD = 128;
+const COLOR_POLL_INTERVAL = 500;
 const SURPRISE_DURATION = 750;
 const DROP_ANIM_DURATION = 400;
 const WAKING_BODY_DURATION = 1200;
@@ -22,6 +27,7 @@ try {
   invoke = async (cmd, args) => {
     console.log(`[mock invoke] ${cmd}`, args);
     if (cmd === "get_screen_size") return { width: 1920, height: 1080 };
+    if (cmd === "get_screen_color") return { brightness: 200, top: 200, right: 200, bottom: 200, left: 200 };
   };
 }
 
@@ -48,6 +54,13 @@ async function main() {
   let dropStartTime = 0;
   let wakingStartTime = 0;
 
+  // Mode system
+  let mode = "rest"; // "rest" or "explore"
+  let brightness = 200;
+  let dirBrightness = { top: 200, right: 200, bottom: 200, left: 200 };
+  let exploreModeStart = 0;
+  let exploreFatigueTimer = null;
+
   let idleTimer = null;
   let sleepTimer = null;
   let surpriseTimer = null;
@@ -58,7 +71,9 @@ async function main() {
 
   function resetIdleTimer() {
     clearTimeout(idleTimer);
-    const delay = IDLE_TO_WALK_MIN + Math.random() * (IDLE_TO_WALK_MAX - IDLE_TO_WALK_MIN);
+    const min = mode === "explore" ? IDLE_TO_WALK_MIN_EXPLORE : IDLE_TO_WALK_MIN_REST;
+    const max = mode === "explore" ? IDLE_TO_WALK_MAX_EXPLORE : IDLE_TO_WALK_MAX_REST;
+    const delay = min + Math.random() * (max - min);
     idleTimer = setTimeout(() => sm.trigger("startWalking"), delay);
   }
 
@@ -82,18 +97,29 @@ async function main() {
       case STATES.IDLE:
         amoeba.setNoiseParams(8, 1);
         resetIdleTimer();
+        // Reset explore fatigue timer when waking from sleep in explore mode
+        if (mode === "explore" && prev === STATES.WAKING) {
+          exploreModeStart = Date.now();
+          clearTimeout(exploreFatigueTimer);
+          exploreFatigueTimer = setTimeout(() => {
+            sm.trigger("sleepTimeout");
+          }, EXPLORE_FATIGUE_TIMEOUT);
+        }
         break;
       case STATES.WALKING:
         amoeba.setNoiseParams(10, 1.5);
         if (prev === STATES.SURPRISED) {
           const mouse = interaction.getLastMouseScreen();
           mov.fleeFrom(mouse.x, mouse.y);
+        } else if (mode === "explore") {
+          mov.pickDestinationTowardLight(dirBrightness);
         } else {
           mov.pickDestination();
         }
         break;
       case STATES.SLEEPING:
         amoeba.setNoiseParams(6, 0.4);
+        clearTimeout(exploreFatigueTimer); // stop fatigue timer while sleeping
         break;
       case STATES.SURPRISED:
         amoeba.setNoiseParams(15, 3);
@@ -174,6 +200,53 @@ async function main() {
       await invoke("move_window", { x: mov.position.x, y: mov.position.y });
     }
   }, 5000);
+
+  // Color polling and mode system
+  function switchMode(newMode) {
+    if (newMode === mode) return;
+    const prevMode = mode;
+    mode = newMode;
+
+    if (newMode === "explore") {
+      // Enter explore mode
+      clearTimeout(sleepTimer); // don't sleep in explore
+      exploreModeStart = Date.now();
+      exploreFatigueTimer = setTimeout(() => {
+        // Fatigued — force sleep
+        sm.trigger("sleepTimeout");
+      }, EXPLORE_FATIGUE_TIMEOUT);
+      mov.setSpeedMultiplier(speedMultiplier * 1.5);
+    } else {
+      // Enter rest mode
+      clearTimeout(exploreFatigueTimer);
+      mov.setSpeedMultiplier(speedMultiplier * 0.6);
+      resetSleepTimer();
+    }
+
+    // If sleeping in rest mode and it becomes dark → wake up
+    if (newMode === "explore" && sm.state === STATES.SLEEPING) {
+      sm.trigger("click"); // → waking
+    }
+  }
+
+  setInterval(async () => {
+    const color = await invoke("get_screen_color", {
+      x: mov.position.x,
+      y: mov.position.y,
+    });
+    brightness = color.brightness;
+    dirBrightness = { top: color.top, right: color.right, bottom: color.bottom, left: color.left };
+
+    // Update line color
+    amoeba.setColor(brightness < BRIGHTNESS_THRESHOLD ? "#fff" : "#000");
+
+    // Update mode
+    if (brightness < BRIGHTNESS_THRESHOLD) {
+      switchMode("explore");
+    } else {
+      switchMode("rest");
+    }
+  }, COLOR_POLL_INTERVAL);
 
   // Start idle
   resetIdleTimer();

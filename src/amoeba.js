@@ -281,5 +281,21 @@ export function createAmoeba(svgElement) {
     noiseSpeed = speed;
   }
 
-  return { render, setNoiseParams, group, get time() { return time; } };
+  function setColor(color) {
+    bodyPath.setAttribute("stroke", color);
+    leftEye.setAttribute("stroke", color);
+    rightEye.setAttribute("stroke", color);
+    leftEyeClosed.setAttribute("stroke", color);
+    rightEyeClosed.setAttribute("stroke", color);
+    leftEyeWaking.setAttribute("stroke", color);
+    rightEyeWaking.setAttribute("stroke", color);
+    leftEyeHappy.setAttribute("stroke", color);
+    rightEyeHappy.setAttribute("stroke", color);
+    leftEyeX.setAttribute("stroke", color);
+    rightEyeX.setAttribute("stroke", color);
+    sleepMouth.setAttribute("stroke", color);
+    zzzGroup.setAttribute("fill", color);
+  }
+
+  return { render, setNoiseParams, setColor, group, get time() { return time; } };
 }

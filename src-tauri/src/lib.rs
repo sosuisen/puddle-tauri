@@ -39,6 +39,56 @@ fn get_screen_size(window: tauri::Window) -> Result<ScreenSize, String> {
     })
 }
 
+#[derive(serde::Serialize)]
+struct ScreenColor {
+    brightness: f64,
+    top: f64,
+    right: f64,
+    bottom: f64,
+    left: f64,
+}
+
+#[cfg(windows)]
+fn get_pixel_brightness(hdc: windows::Win32::Graphics::Gdi::HDC, x: i32, y: i32) -> f64 {
+    use windows::Win32::Graphics::Gdi::GetPixel;
+    let color = unsafe { GetPixel(hdc, x, y) };
+    if color == 0xFFFFFFFF {
+        return 128.0; // CLR_INVALID fallback
+    }
+    let r = (color & 0xFF) as f64;
+    let g = ((color >> 8) & 0xFF) as f64;
+    let b = ((color >> 16) & 0xFF) as f64;
+    0.299 * r + 0.587 * g + 0.114 * b
+}
+
+#[tauri::command]
+fn get_screen_color(window: tauri::Window, x: f64, y: f64) -> Result<ScreenColor, String> {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Graphics::Gdi::{GetDC, ReleaseDC};
+        use windows::Win32::Foundation::HWND;
+
+        let scale = window.scale_factor().map_err(|e| e.to_string())?;
+        let px = (x * scale) as i32 + 60;
+        let py = (y * scale) as i32 + 60;
+        let offset = (30.0 * scale) as i32;
+
+        let hdc = unsafe { GetDC(HWND::default()) };
+        let top = get_pixel_brightness(hdc, px, py - offset);
+        let right = get_pixel_brightness(hdc, px + offset, py);
+        let bottom = get_pixel_brightness(hdc, px, py + offset);
+        let left = get_pixel_brightness(hdc, px - offset, py);
+        unsafe { ReleaseDC(HWND::default(), hdc); }
+
+        let brightness = (top + right + bottom + left) / 4.0;
+        Ok(ScreenColor { brightness, top, right, bottom, left })
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(ScreenColor { brightness: 200.0, top: 200.0, right: 200.0, bottom: 200.0, left: 200.0 })
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -47,6 +97,7 @@ pub fn run() {
             move_window,
             set_window_rect,
             get_screen_size,
+            get_screen_color,
         ])
         .setup(|app| {
             let quit = MenuItem::with_id(app, "quit", "終了", true, None::<&str>)?;

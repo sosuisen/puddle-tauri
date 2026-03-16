@@ -42,6 +42,25 @@ export function createMovement(screenWidth, screenHeight, windowSize) {
   function clamp() { position.x = Math.max(0, Math.min(sw - ws, position.x)); position.y = Math.max(0, Math.min(sh - ws, position.y)); }
   function updateScreenSize(w, h) { sw = w; sh = h; }
 
+  function pickDestinationTowardLight(dirBrightness) {
+    // dirBrightness: { top, right, bottom, left }
+    // Bias toward the brightest direction
+    const base = { x: Math.random() * (sw - ws), y: Math.random() * (sh - ws) };
+    const dirs = [
+      { dx: 0, dy: -1, b: dirBrightness.top },
+      { dx: 1, dy: 0, b: dirBrightness.right },
+      { dx: 0, dy: 1, b: dirBrightness.bottom },
+      { dx: -1, dy: 0, b: dirBrightness.left },
+    ];
+    const brightest = dirs.reduce((a, c) => c.b > a.b ? c : a);
+    const bias = 100;
+    base.x += brightest.dx * bias;
+    base.y += brightest.dy * bias;
+    base.x = Math.max(0, Math.min(sw - ws, base.x));
+    base.y = Math.max(0, Math.min(sh - ws, base.y));
+    destination = base;
+  }
+
   function fleeFrom(mx, my) {
     const cx = position.x + ws / 2;
     const cy = position.y + ws / 2;
@@ -53,5 +72,5 @@ export function createMovement(screenWidth, screenHeight, windowSize) {
     destination.y = Math.max(0, Math.min(sh - ws, destination.y));
   }
 
-  return { position, get destination() { return destination; }, pickDestination, update, hasArrived, clamp, updateScreenSize, fleeFrom, setSpeedMultiplier };
+  return { position, get destination() { return destination; }, pickDestination, pickDestinationTowardLight, update, hasArrived, clamp, updateScreenSize, fleeFrom, setSpeedMultiplier };
 }
