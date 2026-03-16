@@ -88,7 +88,7 @@ async function main() {
         }
         break;
       case STATES.SLEEPING:
-        amoeba.setNoiseParams(14, 0.4);
+        amoeba.setNoiseParams(6, 0.4);
         break;
       case STATES.SURPRISED:
         amoeba.setNoiseParams(15, 3);
