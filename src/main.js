@@ -63,7 +63,6 @@ async function main() {
   let exploreFatigueTimer = null;
 
   let idleTimer = null;
-  let sleepTimer = null;
   let surpriseTimer = null;
   let dropTimer = null;
   let wakingTimer = null;
@@ -79,13 +78,30 @@ async function main() {
     idleTimer = setTimeout(() => sm.trigger("startWalking"), delay);
   }
 
-  function resetSleepTimer() {
-    clearTimeout(sleepTimer);
-    sleepTimer = setTimeout(() => sm.trigger("sleepTimeout"), SLEEP_TIMEOUT);
+  // Sleep timer: accumulates time in rest mode without mouse nearby
+  let sleepAccumulated = 0; // ms accumulated
+  let sleepLastTick = Date.now();
+  let sleepPaused = false; // paused when mouse is near or in explore mode
+
+  function resetSleepAccumulator() {
+    sleepAccumulated = 0;
+    sleepLastTick = Date.now();
   }
 
-  // Start sleep timer at launch (mouse is not near)
-  resetSleepTimer();
+  function tickSleepAccumulator() {
+    if (sleepPaused || mode !== "rest") return;
+    if (sm.state === STATES.SLEEPING || sm.state === STATES.WAKING) return;
+    const now = Date.now();
+    sleepAccumulated += now - sleepLastTick;
+    sleepLastTick = now;
+    if (sleepAccumulated >= SLEEP_TIMEOUT && mode === "rest") {
+      sleepAccumulated = 0;
+      sm.trigger("sleepTimeout");
+    }
+  }
+
+  // Tick the accumulator on the color poll interval (500ms)
+  // (integrated into the existing setInterval below)
 
   sm.onTransition((state, prev) => {
     clearTimeout(idleTimer);
@@ -93,8 +109,7 @@ async function main() {
     clearTimeout(dropTimer);
     clearTimeout(wakingTimer);
     clearTimeout(restWakeTimer);
-    // NOTE: sleepTimer is NOT cleared here — it runs independently,
-    // only cleared/reset by mouse proximity (onMouseNear/onMouseAway)
+    // NOTE: sleep accumulator is not cleared here — it runs independently
 
     switch (state) {
       case STATES.IDLE:
@@ -158,12 +173,14 @@ async function main() {
     }
   });
 
-  // Mouse proximity controls sleep timer
+  // Mouse proximity controls sleep accumulator
   interaction.onMouseNear = () => {
-    clearTimeout(sleepTimer); // mouse is near — don't sleep
+    sleepPaused = true;
+    resetSleepAccumulator(); // mouse is near — reset accumulated time
   };
   interaction.onMouseAway = () => {
-    resetSleepTimer(); // mouse left — restart 30s countdown from any state
+    sleepPaused = false;
+    sleepLastTick = Date.now(); // restart ticking from now
   };
 
   // Drag handling: move window to follow mouse
@@ -217,8 +234,7 @@ async function main() {
     mode = newMode;
 
     if (newMode === "explore") {
-      // Enter explore mode
-      clearTimeout(sleepTimer); // don't sleep in explore
+      // Enter explore mode — sleep accumulator pauses (handled by tickSleepAccumulator)
       exploreModeStart = Date.now();
       exploreFatigueTimer = setTimeout(() => {
         // Fatigued — force sleep
@@ -226,10 +242,10 @@ async function main() {
       }, EXPLORE_FATIGUE_TIMEOUT);
       mov.setSpeedMultiplier(speedMultiplier * 1.5);
     } else {
-      // Enter rest mode
+      // Enter rest mode — sleep accumulator resumes ticking
       clearTimeout(exploreFatigueTimer);
       mov.setSpeedMultiplier(speedMultiplier * 0.6);
-      resetSleepTimer();
+      sleepLastTick = Date.now(); // resume ticking from now
     }
 
     // If sleeping in rest mode and it becomes dark → wake up
@@ -266,6 +282,9 @@ async function main() {
     } else {
       switchMode("rest");
     }
+
+    // Tick sleep accumulator
+    tickSleepAccumulator();
   }, COLOR_POLL_INTERVAL);
 
   // Start idle
