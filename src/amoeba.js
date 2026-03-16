@@ -84,7 +84,7 @@ export function createAmoeba(svgElement) {
   zzzGroup.appendChild(z3);
   group.appendChild(zzzGroup);
 
-  function getControlPoints(centerX, centerY, radius) {
+  function getControlPoints(centerX, centerY, radiusX, radiusY) {
     const points = [];
     for (let i = 0; i < NUM_POINTS; i++) {
       const angle = (i / NUM_POINTS) * Math.PI * 2;
@@ -92,10 +92,9 @@ export function createAmoeba(svgElement) {
         Math.cos(angle) + time * 0.01 * noiseSpeed,
         Math.sin(angle) + time * 0.01 * noiseSpeed
       );
-      const r = radius + n * noiseAmplitude;
       points.push({
-        x: centerX + Math.cos(angle) * r,
-        y: centerY + Math.sin(angle) * r,
+        x: centerX + Math.cos(angle) * (radiusX + n * noiseAmplitude),
+        y: centerY + Math.sin(angle) * (radiusY + n * noiseAmplitude),
       });
     }
     return points;
@@ -146,7 +145,7 @@ export function createAmoeba(svgElement) {
     const rx = BASE_RADIUS * scaleX;
     const ry = BASE_RADIUS * scaleY;
 
-    const points = getControlPoints(cx, cy, (rx + ry) / 2);
+    const points = getControlPoints(cx, cy, rx, ry);
     const pathD = pointsToPath(points);
     hitArea.setAttribute("d", pathD);
     bodyPath.setAttribute("d", pathD);
