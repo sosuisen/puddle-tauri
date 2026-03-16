@@ -222,7 +222,7 @@ export function createAmoeba(svgElement) {
     }
 
     // Mouth
-    const showMouth = state === "sleeping" || state === "surprised";
+    const showMouth = state === "sleeping";
     sleepMouth.setAttribute("visibility", showMouth ? "visible" : "hidden");
     if (state === "sleeping") {
       const mouthBreath = Math.sin(time * 0.04) * 0.5 + 0.5; // 0~1
