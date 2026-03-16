@@ -233,6 +233,9 @@ async function main() {
     const prevMode = mode;
     mode = newMode;
 
+    // Update line color based on mode
+    amoeba.setColor(newMode === "explore" ? "#e0e0e0" : "#000");
+
     if (newMode === "explore") {
       // Enter explore mode — sleep accumulator pauses (handled by tickSleepAccumulator)
       exploreModeStart = Date.now();
@@ -276,9 +279,6 @@ async function main() {
     });
     brightness = color.brightness;
     dirBrightness = { top: color.top, right: color.right, bottom: color.bottom, left: color.left };
-
-    // Update line color (immediate, no hysteresis needed)
-    amoeba.setColor(brightness < BRIGHTNESS_THRESHOLD ? "#e0e0e0" : "#000");
 
     // Mode switch with hysteresis: 3 consecutive polls (1.5s)
     const detectedMode = brightness < BRIGHTNESS_THRESHOLD ? "explore" : "rest";
