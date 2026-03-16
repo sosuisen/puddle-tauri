@@ -154,7 +154,7 @@ export function createAmoeba(svgElement) {
     const eyeOffsetX = 10;
     const eyeOffsetY = -5;
     const eyeRadius = 3;
-    const gazeShift = 3;
+    const gazeShift = 7;
     const lx = cx - eyeOffsetX + dirX * gazeShift;
     const rx2 = cx + eyeOffsetX + dirX * gazeShift;
     const ey = cy + eyeOffsetY + dirY * gazeShift;
