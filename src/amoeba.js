@@ -30,12 +30,18 @@ export function createAmoeba(svgElement) {
   bodyPath.setAttribute("pointer-events", "none");
   group.appendChild(bodyPath);
 
-  const leftEye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-  leftEye.setAttribute("fill", "#000");
+  const leftEye = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  leftEye.setAttribute("stroke", "#000");
+  leftEye.setAttribute("stroke-width", "2");
+  leftEye.setAttribute("stroke-linecap", "round");
+  leftEye.setAttribute("fill", "none");
   group.appendChild(leftEye);
 
-  const rightEye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-  rightEye.setAttribute("fill", "#000");
+  const rightEye = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  rightEye.setAttribute("stroke", "#000");
+  rightEye.setAttribute("stroke-width", "2");
+  rightEye.setAttribute("stroke-linecap", "round");
+  rightEye.setAttribute("fill", "none");
   group.appendChild(rightEye);
 
   const leftEyeClosed = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -132,12 +138,8 @@ export function createAmoeba(svgElement) {
     const isSleeping = state === "sleeping";
     const isHappy = state === "happy";
 
-    const r = isSurprised ? eyeRadius * 1.6 : eyeRadius;
-
     leftEye.setAttribute("visibility", isCircle || isSurprised ? "visible" : "hidden");
     rightEye.setAttribute("visibility", isCircle || isSurprised ? "visible" : "hidden");
-    leftEye.setAttribute("r", r);
-    rightEye.setAttribute("r", r);
 
     leftEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
     rightEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
@@ -160,16 +162,16 @@ export function createAmoeba(svgElement) {
 
     const eyeOffsetX = 10;
     const eyeOffsetY = -5;
-    const eyeRadius = 3;
+    const eyeHeight = 6;
     const gazeShift = 7;
     const lx = cx - eyeOffsetX + dirX * gazeShift;
     const rx2 = cx + eyeOffsetX + dirX * gazeShift;
     const ey = cy + eyeOffsetY + dirY * gazeShift;
+    const isSurprised = state === "surprised";
+    const h = isSurprised ? eyeHeight * 1.6 : eyeHeight;
 
-    leftEye.setAttribute("cx", lx);
-    leftEye.setAttribute("cy", ey);
-    rightEye.setAttribute("cx", rx2);
-    rightEye.setAttribute("cy", ey);
+    leftEye.setAttribute("d", `M ${lx} ${ey - h / 2} L ${lx} ${ey + h / 2}`);
+    rightEye.setAttribute("d", `M ${rx2} ${ey - h / 2} L ${rx2} ${ey + h / 2}`);
 
     leftEyeClosed.setAttribute("d", `M ${lx - 4} ${ey} Q ${lx} ${ey + 5} ${lx + 4} ${ey}`);
     rightEyeClosed.setAttribute("d", `M ${rx2 - 4} ${ey} Q ${rx2} ${ey + 5} ${rx2 + 4} ${ey}`);
