@@ -1,4 +1,7 @@
 use tauri::Manager;
+use tauri::Emitter;
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::TrayIconBuilder;
 
 #[tauri::command]
 fn move_window(window: tauri::Window, x: f64, y: f64) -> Result<(), String> {
@@ -45,6 +48,32 @@ pub fn run() {
             set_window_rect,
             get_screen_size,
         ])
+        .setup(|app| {
+            let quit = MenuItem::with_id(app, "quit", "終了", true, None::<&str>)?;
+            let reset = MenuItem::with_id(app, "reset", "感情リセット", true, None::<&str>)?;
+            let speed_up = MenuItem::with_id(app, "speed-up", "速度 ↑", true, None::<&str>)?;
+            let speed_down = MenuItem::with_id(app, "speed-down", "速度 ↓", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&reset, &speed_up, &speed_down, &quit])?;
+
+            TrayIconBuilder::new()
+                .menu(&menu)
+                .on_menu_event(move |app, event| {
+                    match event.id.as_ref() {
+                        "quit" => {
+                            app.exit(0);
+                        }
+                        "reset" | "speed-up" | "speed-down" => {
+                            if let Some(window) = app.get_webview_window("main") {
+                                let _ = window.emit("tray-action", event.id.as_ref());
+                            }
+                        }
+                        _ => {}
+                    }
+                })
+                .build(app)?;
+
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
