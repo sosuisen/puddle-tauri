@@ -7,7 +7,7 @@ import { createInteraction } from "./interaction.js";
 const WINDOW_SIZE = 120;
 const IDLE_TO_WALK_MIN = 3000;
 const IDLE_TO_WALK_MAX = 15000;
-const SLEEP_TIMEOUT = 30000;
+const SLEEP_TIMEOUT = 60000;
 const SURPRISE_DURATION = 500;
 const DROP_ANIM_DURATION = 400;
 const DRAG_WINDOW_HEIGHT = 180;
