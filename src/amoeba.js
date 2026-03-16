@@ -212,5 +212,5 @@ export function createAmoeba(svgElement) {
     noiseSpeed = speed;
   }
 
-  return { render, setNoiseParams, group };
+  return { render, setNoiseParams, group, get time() { return time; } };
 }

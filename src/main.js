@@ -228,7 +228,7 @@ async function main() {
       scaleX = 0.85;
       scaleY = 1.4;
     } else if (sm.state === STATES.SLEEPING) {
-      const breath = Math.sin(frameCount * 0.013) * 0.5 + 0.5; // 0~1, matches mouth cycle (time*0.04 at 1/3 rate)
+      const breath = Math.sin((amoeba.time + 1) * 0.04) * 0.5 + 0.5; // 0~1, predict next time to match render()
       scaleY = 0.4 + breath * 0.25;
       scaleX = 1.4 - breath * 0.2;
     } else if (sm.state === STATES.DROPPED) {
