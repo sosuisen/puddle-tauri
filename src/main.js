@@ -220,6 +220,10 @@ async function main() {
       offsetY = (DRAG_WINDOW_HEIGHT - WINDOW_SIZE);
       scaleX = 0.85;
       scaleY = 1.4;
+    } else if (sm.state === STATES.SLEEPING) {
+      const breath = Math.sin(now * 0.002) * 0.05;
+      scaleY = 1 + breath;
+      scaleX = 1 - breath * 0.5;
     } else if (sm.state === STATES.DROPPED) {
       const elapsed = now - dropStartTime;
       const t = Math.min(elapsed / DROP_ANIM_DURATION, 1);
