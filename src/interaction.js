@@ -6,6 +6,8 @@ export function createInteraction(svgElement, stateMachine) {
   let lastMouseTime = 0;
   let mouseSpeed = 0;
   let onDragMove = null;
+  let onMouseNear = null;
+  let onMouseAway = null;
 
   const HOVER_TIME = 1000;
   const FAST_MOUSE_SPEED = 500;
@@ -19,6 +21,7 @@ export function createInteraction(svgElement, stateMachine) {
     lastMouseX = e.clientX;
     lastMouseY = e.clientY;
     lastMouseTime = Date.now();
+    if (onMouseNear) onMouseNear();
   });
 
   svgElement.addEventListener("mousemove", (e) => {
@@ -55,6 +58,7 @@ export function createInteraction(svgElement, stateMachine) {
           }
         }, 2000);
       }
+      if (onMouseAway) onMouseAway();
     }
   });
 
@@ -76,6 +80,8 @@ export function createInteraction(svgElement, stateMachine) {
     get mouseSpeed() { return mouseSpeed; },
     get isDragging() { return isDragging; },
     set onDragMove(fn) { onDragMove = fn; },
+    set onMouseNear(fn) { onMouseNear = fn; },
+    set onMouseAway(fn) { onMouseAway = fn; },
     getLastMouseScreen() { return { x: lastMouseX, y: lastMouseY }; },
   };
 }

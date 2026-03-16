@@ -73,7 +73,7 @@ async function main() {
       case STATES.IDLE:
         amoeba.setNoiseParams(8, 1);
         resetIdleTimer();
-        resetSleepTimer();
+        resetSleepTimer(); // start countdown; will be cleared if mouse comes near
         break;
       case STATES.WALKING:
         amoeba.setNoiseParams(10, 1.5);
@@ -107,6 +107,16 @@ async function main() {
         break;
     }
   });
+
+  // Mouse proximity controls sleep timer
+  interaction.onMouseNear = () => {
+    clearTimeout(sleepTimer); // mouse is near — don't sleep
+  };
+  interaction.onMouseAway = () => {
+    if (sm.state === STATES.IDLE) {
+      resetSleepTimer(); // mouse left — restart 30s countdown
+    }
+  };
 
   // Drag handling: move window to follow mouse
   interaction.onDragMove = async (screenX, screenY) => {
