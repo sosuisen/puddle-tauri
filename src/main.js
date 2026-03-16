@@ -121,8 +121,15 @@ async function main() {
     mov.position.y = y + (DRAG_WINDOW_HEIGHT - WINDOW_SIZE);
   };
 
+  function setSvgSize(w, h) {
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+  }
+
   sm.onTransition(async (state, prev) => {
     if (state === STATES.DRAGGED) {
+      setSvgSize(WINDOW_SIZE, DRAG_WINDOW_HEIGHT);
       await invoke("set_window_rect", {
         x: mov.position.x,
         y: mov.position.y - (DRAG_WINDOW_HEIGHT - WINDOW_SIZE),
@@ -132,6 +139,7 @@ async function main() {
     }
     if (state === STATES.DROPPED || state === STATES.IDLE) {
       if (prev === STATES.DROPPED || prev === STATES.DRAGGED) {
+        setSvgSize(WINDOW_SIZE, WINDOW_SIZE);
         await invoke("set_window_rect", {
           x: mov.position.x,
           y: mov.position.y,
