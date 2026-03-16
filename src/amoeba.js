@@ -214,10 +214,10 @@ export function createAmoeba(svgElement) {
     leftEye.setAttribute("d", `M ${lx} ${ey - h / 2} L ${lx} ${ey + h / 2}`);
     rightEye.setAttribute("d", `M ${rx2} ${ey - h / 2} L ${rx2} ${ey + h / 2}`);
 
-    // × eyes for surprised
-    const xs = 4;
-    leftEyeX.setAttribute("d", `M ${lx - xs} ${ey - xs} L ${lx + xs} ${ey + xs} M ${lx + xs} ${ey - xs} L ${lx - xs} ${ey + xs}`);
-    rightEyeX.setAttribute("d", `M ${rx2 - xs} ${ey - xs} L ${rx2 + xs} ${ey + xs} M ${rx2 + xs} ${ey - xs} L ${rx2 - xs} ${ey + xs}`);
+    // ~ eyes for surprised
+    const sw = 5;
+    leftEyeX.setAttribute("d", `M ${lx - sw} ${ey} Q ${lx - sw/2} ${ey - 3} ${lx} ${ey} Q ${lx + sw/2} ${ey + 3} ${lx + sw} ${ey}`);
+    rightEyeX.setAttribute("d", `M ${rx2 - sw} ${ey} Q ${rx2 - sw/2} ${ey - 3} ${rx2} ${ey} Q ${rx2 + sw/2} ${ey + 3} ${rx2 + sw} ${ey}`);
 
     // Sleeping eyes: breathing affects curve depth and position
     const sleepBreath = Math.sin(time * 0.04) * 0.5 + 0.5; // 0~1, synced with mouth/body
