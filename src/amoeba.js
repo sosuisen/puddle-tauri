@@ -167,7 +167,8 @@ export function createAmoeba(svgElement) {
   }
 
   function setEyeState(state) {
-    const isNormal = state === "idle" || state === "walking" || state === "dragged" || state === "dropped";
+    const isNormal = state === "idle" || state === "walking" || state === "dropped";
+    const isDragged = state === "dragged";
     const isSurprised = state === "surprised";
     const isSleeping = state === "sleeping";
     const isWaking = state === "waking";
@@ -182,8 +183,8 @@ export function createAmoeba(svgElement) {
     leftEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
     rightEyeClosed.setAttribute("visibility", isSleeping ? "visible" : "hidden");
 
-    leftEyeWaking.setAttribute("visibility", isWaking ? "visible" : "hidden");
-    rightEyeWaking.setAttribute("visibility", isWaking ? "visible" : "hidden");
+    leftEyeWaking.setAttribute("visibility", isWaking || isDragged ? "visible" : "hidden");
+    rightEyeWaking.setAttribute("visibility", isWaking || isDragged ? "visible" : "hidden");
 
     leftEyeHappy.setAttribute("visibility", isHappy ? "visible" : "hidden");
     rightEyeHappy.setAttribute("visibility", isHappy ? "visible" : "hidden");
