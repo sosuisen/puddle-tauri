@@ -69,7 +69,7 @@ export function createAmoeba(svgElement) {
   const zzzText = document.createElementNS("http://www.w3.org/2000/svg", "text");
   zzzText.setAttribute("font-size", "12");
   zzzText.setAttribute("fill", "#000");
-  zzzText.setAttribute("font-family", "sans-serif");
+  zzzText.setAttribute("font-family", "'Comic Sans MS', 'Comic Sans', cursive");
   zzzText.setAttribute("visibility", "hidden");
   zzzText.textContent = "zzz";
   group.appendChild(zzzText);
