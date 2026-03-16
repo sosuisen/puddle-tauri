@@ -265,6 +265,10 @@ async function main() {
     }
   }
 
+  const MODE_SWITCH_THRESHOLD = 3; // consecutive polls needed to switch mode
+  let pendingMode = mode;
+  let pendingModeCount = 0;
+
   setInterval(async () => {
     const color = await invoke("get_screen_color", {
       x: mov.position.x,
@@ -273,17 +277,22 @@ async function main() {
     brightness = color.brightness;
     dirBrightness = { top: color.top, right: color.right, bottom: color.bottom, left: color.left };
 
-    // Update line color
+    // Update line color (immediate, no hysteresis needed)
     amoeba.setColor(brightness < BRIGHTNESS_THRESHOLD ? "#e0e0e0" : "#000");
 
-    // Update mode
-    if (brightness < BRIGHTNESS_THRESHOLD) {
-      switchMode("explore");
+    // Mode switch with hysteresis: 3 consecutive polls (1.5s)
+    const detectedMode = brightness < BRIGHTNESS_THRESHOLD ? "explore" : "rest";
+    if (detectedMode === pendingMode) {
+      pendingModeCount++;
     } else {
-      switchMode("rest");
+      pendingMode = detectedMode;
+      pendingModeCount = 1;
+    }
+    if (pendingModeCount >= MODE_SWITCH_THRESHOLD && detectedMode !== mode) {
+      switchMode(detectedMode);
     }
 
-    // Tick sleep accumulator
+    // Tick sleep accumulator (always runs)
     tickSleepAccumulator();
   }, COLOR_POLL_INTERVAL);
 
