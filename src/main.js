@@ -9,7 +9,8 @@ const IDLE_TO_WALK_MIN_REST = 3000;
 const IDLE_TO_WALK_MAX_REST = 15000;
 const IDLE_TO_WALK_MIN_EXPLORE = 1000;
 const IDLE_TO_WALK_MAX_EXPLORE = 3000;
-const SLEEP_TIMEOUT = 60000;
+const SLEEP_TIMEOUT = 30000;
+const REST_WAKE_TIMEOUT = 180000; // 3 minutes — auto wake from rest sleep
 const EXPLORE_FATIGUE_TIMEOUT = 180000; // 3 minutes
 const BRIGHTNESS_THRESHOLD = 128;
 const COLOR_POLL_INTERVAL = 500;
@@ -66,6 +67,7 @@ async function main() {
   let surpriseTimer = null;
   let dropTimer = null;
   let wakingTimer = null;
+  let restWakeTimer = null;
   let lastTime = performance.now();
   let frameCount = 0;
 
@@ -90,6 +92,7 @@ async function main() {
     clearTimeout(surpriseTimer);
     clearTimeout(dropTimer);
     clearTimeout(wakingTimer);
+    clearTimeout(restWakeTimer);
     // NOTE: sleepTimer is NOT cleared here — it runs independently,
     // only cleared/reset by mouse proximity (onMouseNear/onMouseAway)
 
@@ -120,6 +123,12 @@ async function main() {
       case STATES.SLEEPING:
         amoeba.setNoiseParams(6, 0.4);
         clearTimeout(exploreFatigueTimer); // stop fatigue timer while sleeping
+        // In rest mode, auto wake after 3 minutes
+        if (mode === "rest") {
+          restWakeTimer = setTimeout(() => {
+            sm.trigger("click"); // → waking → idle
+          }, REST_WAKE_TIMEOUT);
+        }
         break;
       case STATES.SURPRISED:
         amoeba.setNoiseParams(15, 3);
