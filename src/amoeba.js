@@ -200,8 +200,8 @@ export function createAmoeba(svgElement) {
       const mouthBreath = Math.sin(time * 0.04) * 0.5 + 0.5; // 0~1
       sleepMouth.setAttribute("cx", cx);
       sleepMouth.setAttribute("cy", ey + 12);
-      sleepMouth.setAttribute("rx", 2 + mouthBreath * 1.5);
-      sleepMouth.setAttribute("ry", 2 + mouthBreath * 3);
+      sleepMouth.setAttribute("rx", 1.5 + mouthBreath * 1);
+      sleepMouth.setAttribute("ry", 1.5 + mouthBreath * 2);
     }
   }
 
