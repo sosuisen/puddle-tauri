@@ -4,11 +4,11 @@ export const STATES = {
 };
 
 const TRANSITIONS = {
-  [STATES.IDLE]: { startWalking: STATES.WALKING, sleepTimeout: STATES.SLEEPING, fastMouse: STATES.SURPRISED, pet: STATES.HAPPY, dragStart: STATES.DRAGGED, reset: STATES.IDLE },
-  [STATES.WALKING]: { arrive: STATES.IDLE, fastMouse: STATES.SURPRISED, pet: STATES.HAPPY, dragStart: STATES.DRAGGED, sleepTimeout: STATES.SLEEPING, reset: STATES.IDLE },
-  [STATES.SLEEPING]: { wake: STATES.IDLE, reset: STATES.IDLE },
+  [STATES.IDLE]: { startWalking: STATES.WALKING, sleepTimeout: STATES.SLEEPING, pet: STATES.HAPPY, dragStart: STATES.DRAGGED, reset: STATES.IDLE },
+  [STATES.WALKING]: { arrive: STATES.IDLE, pet: STATES.HAPPY, dragStart: STATES.DRAGGED, sleepTimeout: STATES.SLEEPING, reset: STATES.IDLE },
+  [STATES.SLEEPING]: { wake: STATES.IDLE, fastMouse: STATES.SURPRISED, reset: STATES.IDLE },
   [STATES.SURPRISED]: { fleeStart: STATES.WALKING, dragStart: STATES.DRAGGED, sleepTimeout: STATES.SLEEPING, reset: STATES.IDLE },
-  [STATES.HAPPY]: { petEnd: STATES.IDLE, fastMouse: STATES.SURPRISED, dragStart: STATES.DRAGGED, sleepTimeout: STATES.SLEEPING, reset: STATES.IDLE },
+  [STATES.HAPPY]: { petEnd: STATES.IDLE, dragStart: STATES.DRAGGED, sleepTimeout: STATES.SLEEPING, reset: STATES.IDLE },
   [STATES.DRAGGED]: { dragEnd: STATES.DROPPED, sleepTimeout: STATES.SLEEPING, reset: STATES.IDLE },
   [STATES.DROPPED]: { dropAnimEnd: STATES.IDLE, sleepTimeout: STATES.SLEEPING, reset: STATES.IDLE },
 };
