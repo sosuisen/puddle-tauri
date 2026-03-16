@@ -189,7 +189,7 @@ export function createAmoeba(svgElement) {
     rightEyeHappy.setAttribute("visibility", isHappy ? "visible" : "hidden");
   }
 
-  function render(state, offsetY = 0, scaleX = 1, scaleY = 1, dirX = 0, dirY = 0) {
+  function render(state, offsetY = 0, scaleX = 1, scaleY = 1, dirX = 0, dirY = 0, wakingProgress = 0) {
     time++;
     const cx = CENTER_X;
     const cy = CENTER_Y + offsetY;
@@ -252,7 +252,9 @@ export function createAmoeba(svgElement) {
     }
 
     // Mouth
-    const showMouth = state === "sleeping";
+    // wakingProgress 0~1: mouth shows in the final pause phase (progress > bodyRatio)
+    // bodyRatio is ~0.63 (1200/1900), but we use >= 0.63 as threshold
+    const showMouth = state === "sleeping" || (state === "waking" && wakingProgress >= 0.63);
     sleepMouth.setAttribute("visibility", showMouth ? "visible" : "hidden");
     if (state === "sleeping") {
       const mouthBreath = Math.sin(time * 0.04) * 0.5 + 0.5; // 0~1
@@ -260,6 +262,11 @@ export function createAmoeba(svgElement) {
       sleepMouth.setAttribute("cy", ey + 12);
       sleepMouth.setAttribute("rx", 1.5 + mouthBreath * 1);
       sleepMouth.setAttribute("ry", 1.5 + mouthBreath * 2);
+    } else if (state === "waking") {
+      sleepMouth.setAttribute("cx", cx);
+      sleepMouth.setAttribute("cy", ey + 12);
+      sleepMouth.setAttribute("rx", 3);
+      sleepMouth.setAttribute("ry", 4);
     } else if (state === "surprised") {
       sleepMouth.setAttribute("cx", cx);
       sleepMouth.setAttribute("cy", ey + 20);

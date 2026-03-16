@@ -10,7 +10,9 @@ const IDLE_TO_WALK_MAX = 15000;
 const SLEEP_TIMEOUT = 60000;
 const SURPRISE_DURATION = 750;
 const DROP_ANIM_DURATION = 400;
-const WAKING_DURATION = 1200;
+const WAKING_BODY_DURATION = 1200;
+const WAKING_MOUTH_PAUSE = 700;
+const WAKING_DURATION = WAKING_BODY_DURATION + WAKING_MOUTH_PAUSE;
 const DRAG_WINDOW_HEIGHT = 180;
 
 let invoke;
@@ -244,13 +246,13 @@ async function main() {
       scaleX = 1.4 - breath * 0.2;
     } else if (sm.state === STATES.WAKING) {
       const elapsed = now - wakingStartTime;
-      const t = Math.min(elapsed / WAKING_DURATION, 1);
-      // First half: stay flat with -- eyes. Second half: body restores.
-      if (t < 0.5) {
+      const bodyT = Math.min(elapsed / WAKING_BODY_DURATION, 1);
+      // First half: stay flat with -- eyes. Second half: body restores. Then mouth pause.
+      if (bodyT < 0.5) {
         scaleY = 0.5;
         scaleX = 1.3;
       } else {
-        const restore = (t - 0.5) * 2; // 0~1 over second half
+        const restore = (bodyT - 0.5) * 2; // 0~1 over second half
         scaleY = 0.5 + restore * 0.5;
         scaleX = 1.3 - restore * 0.3;
       }
@@ -269,7 +271,13 @@ async function main() {
       if (dist > 1) { dirX = dx / dist; dirY = dy / dist; }
     }
 
-    amoeba.render(sm.state, offsetY, scaleX, scaleY, dirX, dirY);
+    // Waking progress for mouth timing
+    let wakingProgress = 0;
+    if (sm.state === STATES.WAKING) {
+      wakingProgress = Math.min((now - wakingStartTime) / WAKING_DURATION, 1);
+    }
+
+    amoeba.render(sm.state, offsetY, scaleX, scaleY, dirX, dirY, wakingProgress);
     requestAnimationFrame(loop);
   }
 
