@@ -236,6 +236,17 @@ async function main() {
     if (newMode === "explore" && sm.state === STATES.SLEEPING) {
       sm.trigger("click"); // → waking
     }
+
+    // 50% chance to flee back the way we came when entering dark area
+    if (newMode === "explore" && prevMode === "rest" && Math.random() < 0.5) {
+      if (sm.state === STATES.WALKING && mov.destination) {
+        // Reverse: go opposite direction from current destination
+        const dx = mov.position.x - mov.destination.x;
+        const dy = mov.position.y - mov.destination.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        mov.fleeFrom(mov.position.x - dx / dist * 100, mov.position.y - dy / dist * 100);
+      }
+    }
   }
 
   setInterval(async () => {
