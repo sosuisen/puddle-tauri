@@ -221,7 +221,7 @@ async function main() {
       scaleX = 0.85;
       scaleY = 1.4;
     } else if (sm.state === STATES.SLEEPING) {
-      const breath = Math.sin(now * 0.002) * 0.05;
+      const breath = Math.sin(now * 0.002) * 0.1;
       scaleY = 1 + breath;
       scaleX = 1 - breath * 0.5;
     } else if (sm.state === STATES.DROPPED) {
