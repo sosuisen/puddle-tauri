@@ -72,7 +72,8 @@
 - 各制御点にPerlinノイズで微小な振動を与え、常にぷるぷる動く
 - SVG `<path>` の `stroke` で墨絵風の輪郭線を描画（`fill: none`、`pointer-events: none`）
 - 輪郭と同じ形のほぼ透明なヒットエリアパス（`fill: rgba(0,0,0,0.01)`、`pointer-events: fill`）を背後に配置し、マウスイベントを受け取る
-- 内部に小さな円を2つ描画（目の役割）
+- 目は縦棒（`stroke-linecap: round`の縦線）を2つ描画。状態に応じて形状が変化（×印、下弧、上弧など）
+- `getControlPoints`はradiusXとradiusYを個別に受け取り、楕円変形に対応
 
 ### SVG Sizing
 
@@ -93,26 +94,28 @@
 
 | State | Visual Expression |
 |-------|------------------|
-| idle | ゆっくりぷるぷる。目がゆるく動く |
-| walking | 進行方向にやや伸びる。振動が速くなる。目が進行方向を見る |
-| sleeping | 振動が極小。目が下向きの弧を描く（閉じ目）。"zzz" が浮かぶ |
-| surprised | 一瞬膨張してから縮む。目が大きく見開く |
-| happy | 小刻みにバウンス。目が弧を描く（笑顔） |
-| dragged | 摘ままれて上に伸びる。ウィンドウを上方向に拡大（`set_window_rect`でY座標も上へずらす）し、SVG内のアメーバ描画位置を拡大分だけ下にオフセットして見た目の位置を維持。マウスに追従移動 |
-| dropped | ぺちゃんと縦に潰れてから弾性で元の形に戻る。復帰時にウィンドウサイズを元に戻す |
+| idle | ゆっくりぷるぷる。目は縦棒。ゆるく動く |
+| walking | 進行方向にやや伸びる。振動が速くなる。目（縦棒）が進行方向へ7pxシフト |
+| sleeping | 横に広がり縦に潰れて寝そべる（scaleY=0.4〜0.65, scaleX=1.2〜1.4）。目が下向き弧（閉じ目）。口が小さなo形で開閉。"zzz"が段階的に大きく浮遊（Comic Sans）。体・口が同じ呼吸周期で変動 |
+| surprised | 目が×印。クリック時のみ発動（0.75秒） |
+| happy | 小刻みにバウンス。目が上向き弧（笑顔） |
+| dragged | 摘ままれて上に伸びる。ウィンドウを上方向に120→180pxに拡大（`set_window_rect`でY座標も上へずらす）。SVGのviewBoxも120x180に拡大し、描画位置を下にオフセット。マウスに追従移動。クリックと5pxの移動閾値で区別 |
+| dropped | ぺちゃんと縦に潰れてから弾性で元の形に戻る（0.4秒）。復帰時にウィンドウ・viewBoxを120x120に戻す |
 
 ### State Transitions
 
 - **idle → walking:** ランダムなタイマー（3〜15秒）
 - **walking → idle:** 目的地に到達
-- **any → sleeping:** マウスがアメーバの近くに30秒間来ない（mouseenter/mouseleaveで計測）
-- **sleeping → surprised:** マウスが急接近（速度閾値: 500px/s以上）。sleeping時のみ発動
-- **surprised → walking(flee):** 驚きアニメーション完了後（0.5秒）、マウスから逃げる方向へ移動
+- **any → sleeping:** マウスがアメーバの近くに60秒間来ない（mouseenter/mouseleaveで計測）。sleepタイマーは状態遷移で消えず、マウス接近でのみクリア
+- **sleeping → surprised:** クリックのみ。マウスホバーでは起きない
+- **any → surprised:** クリック（mousedown→mouseup、5px未満の移動）
+- **surprised → walking(flee):** 驚きアニメーション完了後（0.75秒）、マウスから逃げる方向へ移動
 - **idle/walking → happy:** マウスホバーが1秒以上継続
 - **happy → idle:** ホバー終了後2秒
-- **any → dragged:** マウスでドラッグ開始
+- **any → dragged:** ドラッグ（mousedown後5px以上移動）
 - **dragged → dropped:** マウスボタン離した時
-- **dropped → idle:** 潰れ→弾性復帰アニメーション完了時
+- **dropped → idle:** 潰れ→弾性復帰アニメーション完了時（0.4秒）
+- **キーボード:** `s`キーで強制sleeping
 - **sleeping → idle:** マウス接近（mouseenter）
 
 ## Interaction System
@@ -121,9 +124,9 @@
 
 | Action | Behavior |
 |--------|----------|
-| ホバー（なでる） | happy状態に遷移。目が笑顔になる |
-| 急接近（sleeping時のみ） | surprised → マウスから逃げる方向に移動 |
-| ドラッグ | dragged状態。摘ままれて縦に伸び、マウス位置へウィンドウごと追従移動 |
+| ホバー（なでる） | happy状態に遷移。目が上向き弧（笑顔）になる |
+| クリック | surprised状態に遷移。目が×印。その後逃走 |
+| ドラッグ（5px以上移動） | dragged状態。摘ままれて縦に伸び、マウス位置へウィンドウごと追従移動 |
 | ドロップ | dropped状態。ぺちゃんと縦に潰れ、弾性で元の形に戻ってidle |
 
 ### Movement System
