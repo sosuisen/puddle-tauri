@@ -203,7 +203,10 @@ async function main() {
     let scaleX = 1;
     let scaleY = 1;
 
-    if (sm.state === STATES.SLEEPING) {
+    if (sm.state === STATES.DRAGGED) {
+      scaleX = 0.5;
+      scaleY = 0.7;
+    } else if (sm.state === STATES.SLEEPING) {
       const breath = Math.sin((amoeba.time + 1) * 0.04) * 0.5 + 0.5; // 0~1, predict next time to match render()
       scaleY = 0.4 + breath * 0.25;
       scaleX = 1.4 - breath * 0.2;
