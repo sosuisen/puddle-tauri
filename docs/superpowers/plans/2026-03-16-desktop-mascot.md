@@ -1204,7 +1204,7 @@ try {
   // Running in browser dev mode without Tauri
   invoke = async (cmd, args) => {
     console.log(`[mock invoke] ${cmd}`, args);
-    if (cmd === "get_screen_size") return [1920, 1080];
+    if (cmd === "get_screen_size") return { width: 1920, height: 1080 };
   };
 }
 
@@ -1485,13 +1485,19 @@ await listen("tray-action", (event) => {
   }
 });
 
-// Listen for display changes
-await listen("display-changed", async () => {
+// Poll for display size changes (Tauri has no built-in display-changed event)
+let knownScreenW = screenW;
+let knownScreenH = screenH;
+setInterval(async () => {
   const { width, height } = await invoke("get_screen_size");
-  mov.updateScreenSize(width, height);
-  mov.clamp();
-  await invoke("move_window", { x: mov.position.x, y: mov.position.y });
-});
+  if (width !== knownScreenW || height !== knownScreenH) {
+    knownScreenW = width;
+    knownScreenH = height;
+    mov.updateScreenSize(width, height);
+    mov.clamp();
+    await invoke("move_window", { x: mov.position.x, y: mov.position.y });
+  }
+}, 5000);
 ```
 
 - [ ] **Step 3: Test tray in Tauri**
