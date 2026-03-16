@@ -13,7 +13,6 @@ const DROP_ANIM_DURATION = 400;
 const WAKING_BODY_DURATION = 1200;
 const WAKING_MOUTH_PAUSE = 700;
 const WAKING_DURATION = WAKING_BODY_DURATION + WAKING_MOUTH_PAUSE;
-const DRAG_WINDOW_HEIGHT = 180;
 
 let invoke;
 try {
@@ -113,7 +112,7 @@ async function main() {
         amoeba.setNoiseParams(6, 1.2);
         break;
       case STATES.DRAGGED:
-        amoeba.setNoiseParams(5, 0.8);
+        amoeba.setNoiseParams(15, 3);
         break;
       case STATES.DROPPED:
         dropStartTime = performance.now();
@@ -135,14 +134,10 @@ async function main() {
   // Drag handling: move window to follow mouse
   interaction.onDragMove = async (screenX, screenY) => {
     const x = screenX - WINDOW_SIZE / 2;
-    const y = screenY - DRAG_WINDOW_HEIGHT + WINDOW_SIZE / 2;
-    await invoke("set_window_rect", {
-      x, y,
-      width: WINDOW_SIZE,
-      height: DRAG_WINDOW_HEIGHT,
-    });
+    const y = screenY - WINDOW_SIZE / 2;
+    await invoke("move_window", { x, y });
     mov.position.x = x;
-    mov.position.y = y + (DRAG_WINDOW_HEIGHT - WINDOW_SIZE);
+    mov.position.y = y;
   };
 
   // Keyboard shortcut: 's' to force sleep
@@ -152,34 +147,6 @@ async function main() {
     }
   });
 
-  function setSvgSize(w, h) {
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.setAttribute("width", w);
-    svg.setAttribute("height", h);
-  }
-
-  sm.onTransition(async (state, prev) => {
-    if (state === STATES.DRAGGED) {
-      setSvgSize(WINDOW_SIZE, DRAG_WINDOW_HEIGHT);
-      await invoke("set_window_rect", {
-        x: mov.position.x,
-        y: mov.position.y - (DRAG_WINDOW_HEIGHT - WINDOW_SIZE),
-        width: WINDOW_SIZE,
-        height: DRAG_WINDOW_HEIGHT,
-      });
-    }
-    if (state === STATES.DROPPED || state === STATES.IDLE) {
-      if (prev === STATES.DROPPED || prev === STATES.DRAGGED) {
-        setSvgSize(WINDOW_SIZE, WINDOW_SIZE);
-        await invoke("set_window_rect", {
-          x: mov.position.x,
-          y: mov.position.y,
-          width: WINDOW_SIZE,
-          height: WINDOW_SIZE,
-        });
-      }
-    }
-  });
 
   // Tray event listener
   await listen("tray-action", (event) => {
@@ -236,11 +203,7 @@ async function main() {
     let scaleX = 1;
     let scaleY = 1;
 
-    if (sm.state === STATES.DRAGGED) {
-      offsetY = (DRAG_WINDOW_HEIGHT - WINDOW_SIZE);
-      scaleX = 0.85;
-      scaleY = 1.4;
-    } else if (sm.state === STATES.SLEEPING) {
+    if (sm.state === STATES.SLEEPING) {
       const breath = Math.sin((amoeba.time + 1) * 0.04) * 0.5 + 0.5; // 0~1, predict next time to match render()
       scaleY = 0.4 + breath * 0.25;
       scaleX = 1.4 - breath * 0.2;
