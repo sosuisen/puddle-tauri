@@ -207,7 +207,7 @@ export function createAmoeba(svgElement) {
       sleepMouth.setAttribute("ry", 1.5 + mouthBreath * 2);
     } else if (state === "surprised") {
       sleepMouth.setAttribute("cx", cx);
-      sleepMouth.setAttribute("cy", ey + 13);
+      sleepMouth.setAttribute("cy", ey + 20);
       sleepMouth.setAttribute("rx", 4);
       sleepMouth.setAttribute("ry", 5);
     }
