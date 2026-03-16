@@ -198,8 +198,13 @@ export function createAmoeba(svgElement) {
     leftEyeX.setAttribute("d", `M ${lx - xs} ${ey - xs} L ${lx + xs} ${ey + xs} M ${lx + xs} ${ey - xs} L ${lx - xs} ${ey + xs}`);
     rightEyeX.setAttribute("d", `M ${rx2 - xs} ${ey - xs} L ${rx2 + xs} ${ey + xs} M ${rx2 + xs} ${ey - xs} L ${rx2 - xs} ${ey + xs}`);
 
-    leftEyeClosed.setAttribute("d", `M ${lx - 4} ${ey} Q ${lx} ${ey + 5} ${lx + 4} ${ey}`);
-    rightEyeClosed.setAttribute("d", `M ${rx2 - 4} ${ey} Q ${rx2} ${ey + 5} ${rx2 + 4} ${ey}`);
+    // Sleeping eyes: breathing affects curve depth and position
+    const sleepBreath = Math.sin(time * 0.04) * 0.5 + 0.5; // 0~1, synced with mouth/body
+    const curveDepth = 3 + sleepBreath * 3; // 3~6 arc depth
+    const eyeBob = sleepBreath * 1.5; // slight vertical drift
+    const sey = ey + eyeBob;
+    leftEyeClosed.setAttribute("d", `M ${lx - 4} ${sey} Q ${lx} ${sey + curveDepth} ${lx + 4} ${sey}`);
+    rightEyeClosed.setAttribute("d", `M ${rx2 - 4} ${sey} Q ${rx2} ${sey + curveDepth} ${rx2 + 4} ${sey}`);
 
     leftEyeHappy.setAttribute("d", `M ${lx - 4} ${ey} Q ${lx} ${ey - 5} ${lx + 4} ${ey}`);
     rightEyeHappy.setAttribute("d", `M ${rx2 - 4} ${ey} Q ${rx2} ${ey - 5} ${rx2 + 4} ${ey}`);
