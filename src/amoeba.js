@@ -14,12 +14,20 @@ export function createAmoeba(svgElement) {
   const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
   svgElement.appendChild(group);
 
+  // Invisible hit area — same shape as body but with transparent fill for mouse events
+  const hitArea = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  hitArea.setAttribute("fill", "rgba(0,0,0,0.01)");
+  hitArea.setAttribute("stroke", "none");
+  hitArea.setAttribute("pointer-events", "fill");
+  group.appendChild(hitArea);
+
   const bodyPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
   bodyPath.setAttribute("fill", "none");
   bodyPath.setAttribute("stroke", "#000");
   bodyPath.setAttribute("stroke-width", "2.5");
   bodyPath.setAttribute("stroke-linecap", "round");
   bodyPath.setAttribute("stroke-linejoin", "round");
+  bodyPath.setAttribute("pointer-events", "none");
   group.appendChild(bodyPath);
 
   const leftEye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -129,7 +137,9 @@ export function createAmoeba(svgElement) {
     const ry = BASE_RADIUS * scaleY;
 
     const points = getControlPoints(cx, cy, (rx + ry) / 2);
-    bodyPath.setAttribute("d", pointsToPath(points));
+    const pathD = pointsToPath(points);
+    hitArea.setAttribute("d", pathD);
+    bodyPath.setAttribute("d", pathD);
 
     const eyeOffsetX = 10;
     const eyeOffsetY = -5;
