@@ -10,6 +10,7 @@ const IDLE_TO_WALK_MAX = 15000;
 const SLEEP_TIMEOUT = 60000;
 const SURPRISE_DURATION = 750;
 const DROP_ANIM_DURATION = 400;
+const WAKING_DURATION = 1200;
 const DRAG_WINDOW_HEIGHT = 180;
 
 let invoke;
@@ -44,11 +45,13 @@ async function main() {
 
   let speedMultiplier = 1;
   let dropStartTime = 0;
+  let wakingStartTime = 0;
 
   let idleTimer = null;
   let sleepTimer = null;
   let surpriseTimer = null;
   let dropTimer = null;
+  let wakingTimer = null;
   let lastTime = performance.now();
   let frameCount = 0;
 
@@ -70,6 +73,7 @@ async function main() {
     clearTimeout(idleTimer);
     clearTimeout(surpriseTimer);
     clearTimeout(dropTimer);
+    clearTimeout(wakingTimer);
     // NOTE: sleepTimer is NOT cleared here — it runs independently,
     // only cleared/reset by mouse proximity (onMouseNear/onMouseAway)
 
@@ -95,6 +99,13 @@ async function main() {
         surpriseTimer = setTimeout(() => {
           sm.trigger("fleeStart");
         }, SURPRISE_DURATION);
+        break;
+      case STATES.WAKING:
+        wakingStartTime = performance.now();
+        amoeba.setNoiseParams(6, 0.4);
+        wakingTimer = setTimeout(() => {
+          sm.trigger("wakeComplete");
+        }, WAKING_DURATION);
         break;
       case STATES.HAPPY:
         amoeba.setNoiseParams(6, 1.2);
@@ -231,6 +242,18 @@ async function main() {
       const breath = Math.sin((amoeba.time + 1) * 0.04) * 0.5 + 0.5; // 0~1, predict next time to match render()
       scaleY = 0.4 + breath * 0.25;
       scaleX = 1.4 - breath * 0.2;
+    } else if (sm.state === STATES.WAKING) {
+      const elapsed = now - wakingStartTime;
+      const t = Math.min(elapsed / WAKING_DURATION, 1);
+      // First half: stay flat with -- eyes. Second half: body restores.
+      if (t < 0.5) {
+        scaleY = 0.5;
+        scaleX = 1.3;
+      } else {
+        const restore = (t - 0.5) * 2; // 0~1 over second half
+        scaleY = 0.5 + restore * 0.5;
+        scaleX = 1.3 - restore * 0.3;
+      }
     } else if (sm.state === STATES.DROPPED) {
       const elapsed = now - dropStartTime;
       const t = Math.min(elapsed / DROP_ANIM_DURATION, 1);

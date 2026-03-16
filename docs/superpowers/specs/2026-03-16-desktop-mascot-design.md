@@ -97,7 +97,8 @@
 | idle | ゆっくりぷるぷる。目は縦棒。ゆるく動く |
 | walking | 進行方向にやや伸びる。振動が速くなる。目（縦棒）が進行方向へ7pxシフト |
 | sleeping | 横に広がり縦に潰れて寝そべる（scaleY=0.4〜0.65, scaleX=1.2〜1.4）。目が下向き弧（閉じ目）。口が小さなo形で開閉。"zzz"が段階的に大きく浮遊（Comic Sans）。体・口が同じ呼吸周期で変動 |
-| surprised | 目が×印。クリック時のみ発動（0.75秒） |
+| waking | 前半: 体は寝そべったまま、目が水平線（- -）に変化。後半: 体が元の形に戻る。（1.2秒）。zzz・口は非表示 |
+| surprised | 目が×印。クリック時のみ発動（0.75秒）。sleeping以外の状態からのみ |
 | happy | 小刻みにバウンス。目が上向き弧（笑顔） |
 | dragged | 摘ままれて上に伸びる。ウィンドウを上方向に120→180pxに拡大（`set_window_rect`でY座標も上へずらす）。SVGのviewBoxも120x180に拡大し、描画位置を下にオフセット。マウスに追従移動。クリックと5pxの移動閾値で区別 |
 | dropped | ぺちゃんと縦に潰れてから弾性で元の形に戻る（0.4秒）。復帰時にウィンドウ・viewBoxを120x120に戻す |
@@ -107,8 +108,9 @@
 - **idle → walking:** ランダムなタイマー（3〜15秒）
 - **walking → idle:** 目的地に到達
 - **any → sleeping:** マウスがアメーバの近くに60秒間来ない（mouseenter/mouseleaveで計測）。sleepタイマーは状態遷移で消えず、マウス接近でのみクリア
-- **sleeping → surprised:** クリックのみ。マウスホバーでは起きない
-- **any → surprised:** クリック（mousedown→mouseup、5px未満の移動）
+- **sleeping → waking:** クリックのみ。マウスホバーでは起きない
+- **waking → idle:** wakingアニメーション完了後（1.2秒）自動遷移
+- **any(sleeping以外) → surprised:** クリック（mousedown→mouseup、5px未満の移動）
 - **surprised → walking(flee):** 驚きアニメーション完了後（0.75秒）、マウスから逃げる方向へ移動
 - **idle/walking → happy:** マウスホバーが1秒以上継続
 - **happy → idle:** ホバー終了後2秒
