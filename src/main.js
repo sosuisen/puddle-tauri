@@ -132,6 +132,13 @@ async function main() {
     mov.position.y = y + (DRAG_WINDOW_HEIGHT - WINDOW_SIZE);
   };
 
+  // Keyboard shortcut: 's' to force sleep
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "s") {
+      sm.trigger("sleepTimeout");
+    }
+  });
+
   function setSvgSize(w, h) {
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.setAttribute("width", w);
