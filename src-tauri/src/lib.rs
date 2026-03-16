@@ -55,6 +55,11 @@ pub fn run() {
             let speed_down = MenuItem::with_id(app, "speed-down", "速度 ↓", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&reset, &speed_up, &speed_down, &quit])?;
 
+            // Remove window shadow on Windows
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_shadow(false);
+            }
+
             TrayIconBuilder::new()
                 .menu(&menu)
                 .on_menu_event(move |app, event| {
