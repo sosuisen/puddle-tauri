@@ -84,6 +84,14 @@ export function createAmoeba(svgElement) {
   zzzGroup.appendChild(z3);
   group.appendChild(zzzGroup);
 
+  // Sleeping mouth (open 'o' shape)
+  const sleepMouth = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+  sleepMouth.setAttribute("fill", "none");
+  sleepMouth.setAttribute("stroke", "#000");
+  sleepMouth.setAttribute("stroke-width", "1.5");
+  sleepMouth.setAttribute("visibility", "hidden");
+  group.appendChild(sleepMouth);
+
   function getControlPoints(centerX, centerY, radiusX, radiusY) {
     const points = [];
     for (let i = 0; i < NUM_POINTS; i++) {
@@ -184,6 +192,15 @@ export function createAmoeba(svgElement) {
       z2.setAttribute("y", baseY - 8 + bob2);
       z3.setAttribute("x", baseX + 17);
       z3.setAttribute("y", baseY - 18 + bob3);
+    }
+
+    // Sleeping mouth
+    sleepMouth.setAttribute("visibility", state === "sleeping" ? "visible" : "hidden");
+    if (state === "sleeping") {
+      sleepMouth.setAttribute("cx", cx);
+      sleepMouth.setAttribute("cy", ey + 12);
+      sleepMouth.setAttribute("rx", 3);
+      sleepMouth.setAttribute("ry", 4);
     }
   }
 
