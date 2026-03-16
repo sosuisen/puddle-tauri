@@ -38,6 +38,8 @@
 - `alwaysOnTop: true` — 最前面
 - `width: 120, height: 120` — アメーバを収めるサイズ
 - `resizable: false`
+- `skipTaskbar: true` — タスクバーに表示しない
+- `shadow: false` — ウィンドウの影を無効化（`set_shadow(false)` をsetupで呼ぶ）
 - Windows (WebView2) では透明ウィンドウに既知の制限あり — 必要に応じて背景色を `rgba(0,0,0,0)` に設定し、WebView2の透明化オプションを有効にする
 
 ### Animation Loop
@@ -58,8 +60,9 @@
 - `get_screen_size() → { width, height }` — プライマリモニターの解像度取得
 
 **Rust → Frontend (listen):**
-- `tray-action(action: string)` — トレイメニュー操作（"reset" / "quit"）
-- `display-changed` — 解像度変更通知
+- `tray-action(action: string)` — トレイメニュー操作（"reset" / "speed-up" / "speed-down" / "quit"）
+
+**Note:** 画面解像度変更は `get_screen_size` を5秒ごとにポーリングして検知（Tauriに組み込みイベントなし）
 
 ## Amoeba Rendering
 
@@ -67,13 +70,14 @@
 
 - 8〜12個の制御点を円周上に配置し、ベジェ曲線で結んでアメーバの輪郭を形成
 - 各制御点にPerlinノイズで微小な振動を与え、常にぷるぷる動く
-- SVG `<path>` の `stroke` で墨絵風の輪郭線を描画（`fill: none`）
+- SVG `<path>` の `stroke` で墨絵風の輪郭線を描画（`fill: none`、`pointer-events: none`）
+- 輪郭と同じ形のほぼ透明なヒットエリアパス（`fill: rgba(0,0,0,0.01)`、`pointer-events: fill`）を背後に配置し、マウスイベントを受け取る
 - 内部に小さな円を2つ描画（目の役割）
 
 ### SVG Sizing
 
 - アメーバの基本半径: 40px
-- SVG viewBox: `0 0 120 120`（ウィンドウサイズに一致）
+- SVG viewBox: 通常 `0 0 120 120`（ウィンドウサイズに一致）。dragged時は `0 0 120 180` に拡大
 - アメーバはSVGの中心（60, 60）に描画。デスクトップ上の移動はウィンドウ自体の `set_position()` で行う
 - Perlinノイズパラメータ: frequency=0.01, amplitude=8px（体の振動）、movement wobble: frequency=0.005, amplitude=15px
 
@@ -91,7 +95,7 @@
 |-------|------------------|
 | idle | ゆっくりぷるぷる。目がゆるく動く |
 | walking | 進行方向にやや伸びる。振動が速くなる。目が進行方向を見る |
-| sleeping | 振動が極小。目が閉じる（線になる）。"zzz" が浮かぶ |
+| sleeping | 振動が極小。目が下向きの弧を描く（閉じ目）。"zzz" が浮かぶ |
 | surprised | 一瞬膨張してから縮む。目が大きく見開く |
 | happy | 小刻みにバウンス。目が弧を描く（笑顔） |
 | dragged | 摘ままれて上に伸びる。ウィンドウを上方向に拡大（`set_window_rect`でY座標も上へずらす）し、SVG内のアメーバ描画位置を拡大分だけ下にオフセットして見た目の位置を維持。マウスに追従移動 |
@@ -101,15 +105,15 @@
 
 - **idle → walking:** ランダムなタイマー（3〜15秒）
 - **walking → idle:** 目的地に到達
-- **idle → sleeping:** 一定時間操作なし（30秒）
-- **any → surprised:** マウスが急接近（速度閾値: 500px/s以上）。優先度: dragged > surprised > happy
+- **any → sleeping:** マウスがアメーバの近くに30秒間来ない（mouseenter/mouseleaveで計測）
+- **sleeping → surprised:** マウスが急接近（速度閾値: 500px/s以上）。sleeping時のみ発動
 - **surprised → walking(flee):** 驚きアニメーション完了後（0.5秒）、マウスから逃げる方向へ移動
-- **any → happy:** マウスホバーが1秒以上継続
+- **idle/walking → happy:** マウスホバーが1秒以上継続
 - **happy → idle:** ホバー終了後2秒
 - **any → dragged:** マウスでドラッグ開始
 - **dragged → dropped:** マウスボタン離した時
 - **dropped → idle:** 潰れ→弾性復帰アニメーション完了時
-- **sleeping → idle:** マウス接近 or クリック
+- **sleeping → idle:** マウス接近（mouseenter）
 
 ## Interaction System
 
@@ -117,8 +121,8 @@
 
 | Action | Behavior |
 |--------|----------|
-| ホバー（なでる） | happy状態に遷移。核が笑顔になる |
-| 急接近 | surprised → マウスから逃げる方向に移動 |
+| ホバー（なでる） | happy状態に遷移。目が笑顔になる |
+| 急接近（sleeping時のみ） | surprised → マウスから逃げる方向に移動 |
 | ドラッグ | dragged状態。摘ままれて縦に伸び、マウス位置へウィンドウごと追従移動 |
 | ドロップ | dropped状態。ぺちゃんと縦に潰れ、弾性で元の形に戻ってidle |
 
@@ -195,5 +199,5 @@ mascot/
 
 ## Error Handling
 
-- 画面解像度変更時 → `display-changed` イベントでウィンドウサイズを再取得して移動範囲を更新
+- 画面解像度変更時 → 5秒ポーリングで検知し、ウィンドウサイズを再取得して移動範囲を更新
 - アメーバが画面外に出た場合 → 画面内にクランプ
