@@ -66,13 +66,23 @@ export function createAmoeba(svgElement) {
   rightEyeHappy.setAttribute("visibility", "hidden");
   group.appendChild(rightEyeHappy);
 
-  const zzzText = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  zzzText.setAttribute("font-size", "12");
-  zzzText.setAttribute("fill", "#000");
-  zzzText.setAttribute("font-family", "'Comic Sans MS', 'Comic Sans', cursive");
-  zzzText.setAttribute("visibility", "hidden");
-  zzzText.textContent = "zzz";
-  group.appendChild(zzzText);
+  const zzzGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  zzzGroup.setAttribute("fill", "#000");
+  zzzGroup.setAttribute("font-family", "'Comic Sans MS', 'Comic Sans', cursive");
+  zzzGroup.setAttribute("visibility", "hidden");
+  const z1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  z1.setAttribute("font-size", "10");
+  z1.textContent = "z";
+  const z2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  z2.setAttribute("font-size", "13");
+  z2.textContent = "z";
+  const z3 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  z3.setAttribute("font-size", "16");
+  z3.textContent = "z";
+  zzzGroup.appendChild(z1);
+  zzzGroup.appendChild(z2);
+  zzzGroup.appendChild(z3);
+  group.appendChild(zzzGroup);
 
   function getControlPoints(centerX, centerY, radius) {
     const points = [];
@@ -162,11 +172,19 @@ export function createAmoeba(svgElement) {
 
     setEyeState(state, eyeRadius);
 
-    zzzText.setAttribute("visibility", state === "sleeping" ? "visible" : "hidden");
+    zzzGroup.setAttribute("visibility", state === "sleeping" ? "visible" : "hidden");
     if (state === "sleeping") {
-      const zzzBob = Math.sin(time * 0.05) * 3;
-      zzzText.setAttribute("x", cx + 20);
-      zzzText.setAttribute("y", cy - 25 + zzzBob);
+      const baseX = cx + 18;
+      const baseY = cy - 20;
+      const bob1 = Math.sin(time * 0.05) * 2;
+      const bob2 = Math.sin(time * 0.05 + 1) * 2;
+      const bob3 = Math.sin(time * 0.05 + 2) * 2;
+      z1.setAttribute("x", baseX);
+      z1.setAttribute("y", baseY + bob1);
+      z2.setAttribute("x", baseX + 8);
+      z2.setAttribute("y", baseY - 8 + bob2);
+      z3.setAttribute("x", baseX + 17);
+      z3.setAttribute("y", baseY - 18 + bob3);
     }
   }
 
