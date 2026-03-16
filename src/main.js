@@ -228,9 +228,9 @@ async function main() {
       scaleX = 0.85;
       scaleY = 1.4;
     } else if (sm.state === STATES.SLEEPING) {
-      const breath = Math.sin(now * 0.002) * 0.03;
-      scaleY = 0.5 + breath;
-      scaleX = 1.3 - breath * 0.5;
+      const breath = Math.sin(frameCount * 0.04) * 0.5 + 0.5; // 0~1, same cycle as mouth
+      scaleY = 0.45 + breath * 0.1;
+      scaleX = 1.35 - breath * 0.1;
     } else if (sm.state === STATES.DROPPED) {
       const elapsed = now - dropStartTime;
       const t = Math.min(elapsed / DROP_ANIM_DURATION, 1);
